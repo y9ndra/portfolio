@@ -19,9 +19,23 @@ export default function Character({ trackPointer = true, previewWhistle = false,
   const greetingActive = useRef(false);
   const splitPhase = useRef<"drop" | "lift">("drop");
   const lastTouchLook = useRef<{ x: number; y: number } | null>(null);
-  const greetingTimers = useRef<number[]>([]);
+  const greetingTimers = useRef<{ id: number; remaining: number; started: number; callback: () => void }[]>([]);
+  const [onScreen, setOnScreen] = useState(false);
+  const resumeAudio = useRef<HTMLAudioElement[]>([]);
+  const visible = useRef(false);
   const windAudio = useRef<HTMLAudioElement | null>(null);
   const landingAudio = useRef<HTMLAudioElement | null>(null);
+
+  function scheduleGreeting(callback: () => void, delay: number) {
+    const task = { id: 0, remaining: delay, started: performance.now(), callback };
+    const run = () => {
+      greetingTimers.current = greetingTimers.current.filter(item => item !== task);
+      callback();
+    };
+    task.callback = run;
+    task.id = window.setTimeout(run, delay);
+    greetingTimers.current.push(task);
+  }
 
   useEffect(() => {
     const audio = trackPointer ? new Audio("/assets/sound/character-breeze-soft.mp3") : null;
@@ -31,8 +45,38 @@ export default function Character({ trackPointer = true, previewWhistle = false,
     if (landing) { landing.preload = "auto"; landing.volume = .25; }
     landingAudio.current = landing;
     const unsubscribe = subscribeSound(() => {
-      if (!isSoundEnabled()) { audio?.pause(); landing?.pause(); }
+      if (!isSoundEnabled()) { audio?.pause(); landing?.pause(); resumeAudio.current = []; }
     });
+    let active = false;
+    function updateVisibility() {
+      const next = visible.current && !document.hidden;
+      if (next === active) return;
+      active = next;
+      setOnScreen(next);
+      if (!next) {
+        const now = performance.now();
+        greetingTimers.current.forEach(task => {
+          clearTimeout(task.id);
+          task.remaining = Math.max(0, task.remaining - (now - task.started));
+        });
+        resumeAudio.current = [audio, landing].filter((item): item is HTMLAudioElement => !!item && !item.paused);
+        resumeAudio.current.forEach(item => item.pause());
+      } else {
+        greetingTimers.current.forEach(task => {
+          task.started = performance.now();
+          task.id = window.setTimeout(task.callback, task.remaining);
+        });
+        if (isSoundEnabled()) resumeAudio.current.forEach(item => { void item.play().catch(() => {}); });
+        resumeAudio.current = [];
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible.current = entry.isIntersecting;
+      updateVisibility();
+    });
+    if (frame.current) observer.observe(frame.current);
+    function handleVisibility() { updateVisibility(); }
+    document.addEventListener("visibilitychange", handleVisibility);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let timer = 0;
     let reopen = 0;
@@ -80,7 +124,7 @@ export default function Character({ trackPointer = true, previewWhistle = false,
       window.addEventListener("pointerdown", touch, { passive: true });
       document.documentElement.addEventListener("pointerleave", leave);
     }
-    return () => { unsubscribe(); clearTimeout(timer); clearTimeout(reopen); clearTimeout(curiousBlinkTimer.current); greetingTimers.current.forEach(clearTimeout); audio?.pause(); landing?.pause(); windAudio.current = null; landingAudio.current = null; window.removeEventListener("pointermove", move); window.removeEventListener("pointerdown", touch); document.documentElement.removeEventListener("pointerleave", leave); };
+    return () => { observer.disconnect(); visible.current = false; document.removeEventListener("visibilitychange", handleVisibility); unsubscribe(); clearTimeout(timer); clearTimeout(reopen); clearTimeout(curiousBlinkTimer.current); greetingTimers.current.forEach(task => clearTimeout(task.id)); audio?.pause(); landing?.pause(); windAudio.current = null; landingAudio.current = null; window.removeEventListener("pointermove", move); window.removeEventListener("pointerdown", touch); document.documentElement.removeEventListener("pointerleave", leave); };
   }, [trackPointer]);
 
   function greet(clientX?: number, clientY?: number) {
@@ -95,51 +139,51 @@ export default function Character({ trackPointer = true, previewWhistle = false,
       : { x: 0, y: 0 };
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (splitGreeting && splitPhase.current === "lift") {
-      if (!reduced && isSoundEnabled() && windAudio.current) {
+      if (!reduced && visible.current && !document.hidden && isSoundEnabled() && windAudio.current) {
         windAudio.current.currentTime = 3.2;
         void windAudio.current.play().catch(() => {});
       }
       if (!reduced) { setBreeze(true); setLook({ x: 0, y: -.65 }); setBlinking(true); }
-      greetingTimers.current.push(window.setTimeout(() => {
+      scheduleGreeting(() => {
         setBreeze(false); setHatOn(false); setBlinking(false);
         setLook(lastTouchLook.current ?? { x: 0, y: 0 });
         splitPhase.current = "drop"; greetingActive.current = false; greetingTimers.current = [];
-      }, reduced ? 0 : 1300));
+      }, reduced ? 0 : 1300);
       return;
     }
-    if (!splitGreeting && !reduced && isSoundEnabled() && windAudio.current) {
+    if (!splitGreeting && !reduced && visible.current && !document.hidden && isSoundEnabled() && windAudio.current) {
       windAudio.current.currentTime = 0;
       void windAudio.current.play().catch(() => {});
     }
-    if (!reduced && isSoundEnabled() && landingAudio.current) {
+    if (!reduced && visible.current && !document.hidden && isSoundEnabled() && landingAudio.current) {
       landingAudio.current.currentTime = 0;
       void landingAudio.current.play().catch(() => {});
     }
     setGreeting(true);
     setLook({ x: 0, y: 0 });
     if (!reduced) {
-      greetingTimers.current.push(window.setTimeout(() => { setBlinking(true); setLook({ x: 0, y: -.65 }); }, 550));
-      greetingTimers.current.push(window.setTimeout(() => setBlinking(false), 1250));
+      scheduleGreeting(() => { setBlinking(true); setLook({ x: 0, y: -.65 }); }, 550);
+      scheduleGreeting(() => setBlinking(false), 1250);
     }
-    greetingTimers.current.push(window.setTimeout(() => { setLook(lastTouchLook.current ?? tapLook); setSpeaking(true); }, reduced ? 0 : 1850));
+    scheduleGreeting(() => { setLook(lastTouchLook.current ?? tapLook); setSpeaking(true); }, reduced ? 0 : 1850);
     if (splitGreeting) {
-      greetingTimers.current.push(window.setTimeout(() => {
+      scheduleGreeting(() => {
         setHatOn(true); setGreeting(false); setSpeaking(false); setBlinking(false);
         setLook(lastTouchLook.current ?? { x: 0, y: 0 });
         splitPhase.current = "lift"; greetingActive.current = false; greetingTimers.current = [];
-      }, reduced ? 1100 : 3200));
+      }, reduced ? 1100 : 3200);
       return;
     }
     if (!reduced) {
-      greetingTimers.current.push(window.setTimeout(() => { setSpeaking(false); setBreeze(true); setLook({ x: 0, y: -.65 }); setBlinking(true); }, 3200));
+      scheduleGreeting(() => { setSpeaking(false); setBreeze(true); setLook({ x: 0, y: -.65 }); setBlinking(true); }, 3200);
     }
-    greetingTimers.current.push(window.setTimeout(() => { setGreeting(false); setSpeaking(false); setBreeze(false); setBlinking(false); setLook(lastTouchLook.current ?? { x: 0, y: 0 }); greetingActive.current = false; greetingTimers.current = []; }, reduced ? 1100 : 4500));
+    scheduleGreeting(() => { setGreeting(false); setSpeaking(false); setBreeze(false); setBlinking(false); setLook(lastTouchLook.current ?? { x: 0, y: 0 }); greetingActive.current = false; greetingTimers.current = []; }, reduced ? 1100 : 4500);
   }
 
   const eyeY = look.y > 0 ? look.y * 1.8 : look.y;
   const pupilHeight = (1 - Math.min(.12, Math.max(0, -look.y) * .18)) * (curious && !blinking && !greeting ? 1.25 : 1);
   const image = (src: string, className: string, style?: React.CSSProperties) => <Image src={`/assets/images/character/${src}`} alt="" fill sizes="140px" unoptimized loading={previewWhistle ? "eager" : undefined} className={className} style={style} />;
-  return <div className="character-portrait">
+  return <div className={`character-portrait${onScreen ? "" : " is-offscreen"}`}>
   <div ref={frame} className={`hero-avatar character-lab-avatar${greeting ? " is-greeting" : ""}${speaking ? " is-speaking" : ""}${breeze ? " is-breeze" : ""}${curious && !greeting ? " is-curious" : ""}`} role="button" tabIndex={0} aria-label="Greet the character" onClick={event => { event.stopPropagation(); greet(event.detail ? event.clientX : undefined, event.detail ? event.clientY : undefined); }} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); greet(); } }}>
     {image("body.png", "character-body")}
     {image("hand.png", "character-hand", { opacity: speaking ? 1 : 0 })}
