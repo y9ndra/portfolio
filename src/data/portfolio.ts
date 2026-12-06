@@ -17,7 +17,7 @@ export const PERSONAL = {
 export const SKILLS = [
   {
     category: "Languages",
-    items: ["C++", "Java", "Python", "JavaScript", "TypeScript", "Go", "Lua"],
+    items: ["TypeScript", "Go", "JavaScript", "C++", "Lua", "Java", "Python"],
   },
   {
     category: "Frontend",
@@ -33,7 +33,7 @@ export const SKILLS = [
   },
   {
     category: "Tools",
-    items: ["Git", "GitHub", "Docker", "Postman", "Swagger", "Jest", "npm", "Render", "Vercel", "Antigravity"],
+    items: ["Git", "GitHub", "Docker", "Postman", "Swagger", "Jest", "npm", "Render", "Vercel", "Antigravity", "Codex", "Claude Code"],
   },
 ];
 
