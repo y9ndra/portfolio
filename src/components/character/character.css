@@ -22,6 +22,7 @@
 .character-lab-avatar .character-blink-cover { transform-origin: 50% 40%; }
 .character-lab-avatar { cursor: pointer; }
 .character-lab-avatar:focus-visible { outline: 2px solid var(--t1); outline-offset: 3px; }
+.character-portrait.is-offscreen *, .character-portrait.is-offscreen *::after { animation-play-state: paused !important; }
 .character-portrait { position: relative; flex-shrink: 0; }
 .character-switch { position: relative; flex-shrink: 0; width: 140px; height: 140px; }
 .character-switch-layer { position: absolute; inset: 0; opacity: 0; transform: scale(.97); pointer-events: none; transition: opacity .45s ease, transform .45s ease; }
