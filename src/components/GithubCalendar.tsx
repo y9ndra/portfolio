@@ -393,8 +393,8 @@ export default function GithubCalendar({ collapsible = false, id }: GithubCalend
       className={`gc-wrap corner-box ${collapsible ? "gc-collapsible" : "a1"} ${open ? "is-open" : ""}`}
       {...(collapsible ? {} : { "data-reveal": true, "data-delay": "1" })}
       onClick={collapsible ? (e) => {
-        // the whole box toggles, except interactions inside the expanded grid/footer
-        if ((e.target as HTMLElement).closest(".gc-body")) return;
+        // The header handles its own toggle, and the calendar body stays interactive.
+        if ((e.target as HTMLElement).closest(".gc-toggle, .gc-body")) return;
         setOpen((o) => !o);
       } : undefined}
     >
@@ -404,7 +404,7 @@ export default function GithubCalendar({ collapsible = false, id }: GithubCalend
         <button
           type="button"
           className="gc-head gc-toggle"
-          onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
+          onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={open ? "Collapse contribution calendar" : "Expand contribution calendar"}
         >
