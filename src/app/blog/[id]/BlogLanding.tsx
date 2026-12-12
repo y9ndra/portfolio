@@ -147,7 +147,7 @@ function PartCard({ part, idx }: { part: BlogPart; idx: number }) {
         
         <p className="blog-landing-card-desc">{part.description}</p>
         
-        <span className="blog-landing-read-more">Read →</span>
+        <span className="blog-landing-read-more">Read <span className="action-arrow" aria-hidden="true">→</span></span>
       </div>
     </Link>
   );

@@ -3296,12 +3296,12 @@ export default function BlogReader({ blog, prevBlog, nextBlog }: BlogReaderProps
               )}
               {nextBlog ? (
                 <Link href={`/blog/${nextBlog.id}`} className="blog-pagination-btn" style={{ textAlign: "right", alignItems: "flex-end" }}>
-                  <span className="blog-pagination-label">Next Part →</span>
+                  <span className="blog-pagination-label">Next Part <span className="action-arrow" aria-hidden="true">→</span></span>
                   <span className="blog-pagination-title">{nextBlog.title}</span>
                 </Link>
               ) : (
                 <Link href={`/blog/${blog.id.replace(/-part-\d+$/, "")}`} className="blog-pagination-btn" style={{ textAlign: "right", alignItems: "flex-end" }}>
-                  <span className="blog-pagination-label">Blog Overview →</span>
+                  <span className="blog-pagination-label">Blog Overview <span className="action-arrow" aria-hidden="true">→</span></span>
                   <span className="blog-pagination-title">Back to Overview</span>
                 </Link>
               )}

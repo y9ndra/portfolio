@@ -1057,17 +1057,27 @@ main,
   transform: translateX(2.5px);
 }
 
-/* 2. Arrow animations (Contact & Send me an email): Slides forward with spring */
-.btn-line svg,
-#contact-cta svg {
+/* Contact arrows bounce forward with the same timing as the Resume arrow. */
+@keyframes contactArrowBounce {
+  0%, 100% { transform: translateX(0) scale(1); }
+  35%      { transform: translateX(6px) scale(1.25); }
+  65%      { transform: translateX(-2px) scale(0.95); }
+  85%      { transform: translateX(1px) scale(1.04); }
+}
+.btn-line svg {
   display: inline-block;
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.btn-line:hover svg,
-#contact-cta:hover svg {
+.btn-line:not(#hero-contact):hover svg {
   transform: translateX(4px) !important;
   animation: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(#hero-contact, #contact-cta):is(:hover, :focus-visible) > svg {
+    animation: contactArrowBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
 }
 
 .btn-line:hover .btn-label,
@@ -6631,3 +6641,39 @@ html.theme-orbit-reveal::view-transition-new(root) {
 #blog .blog-card-link.reveal-restored .blog-img-col,
 #blog .blog-card-link.reveal-restored .blog-body > *,
 .quote-break-free.reveal-restored * { animation-delay: -60s !important; }
+
+/* Directional feedback for navigation arrows and text actions. */
+.action-arrow {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .action-arrow,
+  .proj-deck-nav-btn svg {
+    transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  a:is(:hover, :focus-visible) .action-arrow,
+  .proj-deck-card-wrap.front:is(:hover, :focus-within) .action-arrow,
+  .proj-deck-nav-btn[aria-label="Next project"]:is(:hover, :focus-visible) svg {
+    translate: 3px 0;
+  }
+
+  .proj-deck-nav-btn[aria-label="Previous project"]:is(:hover, :focus-visible) svg {
+    translate: -3px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-line:hover svg,
+  #contact-cta:hover svg,
+  .proj-detail-back:hover svg,
+  .oss-card:hover .oss-card-arrow,
+  .oss-card:focus-visible .oss-card-arrow {
+    transform: none !important;
+  }
+
+  #hero-resume:hover svg {
+    animation: none;
+  }
+}
