@@ -142,7 +142,7 @@ export function ProjectCard({ id, title, description, tech, github, demo, image,
               )}
             </div>
           </div>
-          <span className="proj-view-more">View details →</span>
+          <span className="proj-view-more">View details <span className="action-arrow" aria-hidden="true">→</span></span>
         </div>
       </article>
     </div>

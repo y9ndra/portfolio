@@ -91,7 +91,7 @@ function BlogCard({ id, title, description, image, readTime, delay }: BlogCardPr
             </div>
           </div>
           <p className="blog-desc">{description}</p>
-          <span className="blog-read-more">Read post →</span>
+          <span className="blog-read-more">Read post <span className="action-arrow" aria-hidden="true">→</span></span>
         </div>
       </article>
     </Link>
