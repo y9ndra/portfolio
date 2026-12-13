@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Moon, Sun, Columns2 } from "lucide-react";
 import "./tabletops.css";
 
@@ -35,6 +35,7 @@ export default function ShelfLab() {
   const [selected, select] = useState(0);
   const [gaming, setGaming] = useState(true);
   const [game, setGame] = useState(0);
+  const start = useRef<number | null>(null);
   const choices = gaming ? variants : styles;
   const themes = mode === "Both" ? ["Light", "Dark"] : [mode];
   const [slug, title] = choices[selected];
@@ -65,7 +66,15 @@ export default function ShelfLab() {
           {slug === "carousel" && <>
             {[0,2].map((id,i) => <button key={id} className={`game-cart cart-${i}`} aria-label={games[id]}
               onMouseEnter={() => setGame(id)} onClick={() => setGame(id)}/>)}
-            <button className="game-screen" aria-label="Next game" onClick={() => setGame((game + 1) % games.length)}/>
+            <button className="game-screen" aria-label="Next game" onPointerDown={event => {
+              start.current = event.clientX;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }} onPointerCancel={() => { start.current = null; }}
+              onClick={event => {
+                const backward = event.detail > 0 && start.current !== null && event.clientX - start.current > 15;
+                setGame((game + (backward ? -1 : 1) + games.length) % games.length);
+                start.current = null;
+              }}/>
           </>}
         </div>
         <div className="shelf-links">
