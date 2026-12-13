@@ -1,5 +1,5 @@
-import SunLab from "./SunLab";
+import { redirect } from "next/navigation";
 
 export default function LabPage() {
-  return <SunLab />;
+  redirect("/lab/tabletops");
 }
