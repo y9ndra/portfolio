@@ -110,7 +110,7 @@ export default function Navbar() {
 
   // Scroll Progress Listener (Universal across pages)
   useEffect(() => {
-    const isSubRoute = pathname.startsWith("/blog") || pathname.startsWith("/projects") || pathname.startsWith("/open-source");
+    const isSubRoute = pathname === "/beyond-code" || pathname.startsWith("/blog") || pathname.startsWith("/projects") || pathname.startsWith("/open-source");
     
     const handleProgress = () => {
       if (isSubRoute) {
@@ -133,7 +133,7 @@ export default function Navbar() {
       if (saved) {
         setScrollProgress(parseFloat(saved));
       } else {
-        const sectionId = pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/open-source") ? "open-source" : "projects";
+        const sectionId = pathname === "/beyond-code" ? "beyond-code" : pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/open-source") ? "open-source" : "projects";
         const idx = LINKS.findIndex(l => l.id === sectionId);
         const ratio = idx !== -1 ? (idx / (LINKS.length - 1)) * 100 : 80;
         setScrollProgress(ratio);
