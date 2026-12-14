@@ -6,3 +6,4 @@
 .collection h2 { margin: 2rem 0 .75rem; font-size: 1.15rem; }
 .collection ul { list-style: none; padding: 0; }
 .collection li { padding: .65rem 1rem; border-radius: .4rem; }
+.collection li[aria-current] { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 650; }

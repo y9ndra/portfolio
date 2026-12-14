@@ -7,9 +7,9 @@ export const metadata = { title: "Beyond Code — Yugendhra E" };
 export default async function Collection({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; title?: string }>;
 }) {
-  const { tab } = await searchParams;
+  const { tab, title } = await searchParams;
   const active = tab === "games" || tab === "anime" ? tab : "all";
 
   return (
@@ -32,7 +32,7 @@ export default async function Collection({
           <h2>Anime</h2>
           <ul>
             {manga.map(([slug, name]) => (
-              <li key={slug}>{name}</li>
+              <li key={slug} aria-current={title === slug ? "true" : undefined}>{name}</li>
             ))}
           </ul>
         </section>
