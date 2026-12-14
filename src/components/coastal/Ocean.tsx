@@ -196,7 +196,7 @@ export default function Ocean() {
     };
     const rememberDeparture = (event: MouseEvent) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
-      const link = event.target.closest<HTMLAnchorElement>('a[href^="/projects"], a[href^="/blog/"]');
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="/projects"], a[href^="/blog/"], a[href^="/beyond-code"]');
       const card = event.target.closest(".project-circle-card.front");
       if ((!link || link.target === "_blank") && (!card || event.target.closest("a, button"))) return;
       remember();
