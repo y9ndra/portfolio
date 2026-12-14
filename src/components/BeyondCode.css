@@ -84,3 +84,13 @@
   outline-offset: 3px;
   z-index: 2;
 }
+.shelf-handheld::after {
+  content: "";
+  position: absolute;
+  inset: 10% 19.7% 19.7%;
+  background: white;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity .24s;
+}
+.shelf-handheld:is(:hover, :focus-visible, :active)::after { opacity: .38; }
