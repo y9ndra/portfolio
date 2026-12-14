@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { OPEN_SOURCE } from "@/data/portfolio";
+import { connection } from "next/server";
 import { fetchOrgPRs, ossMeta, OSS_USER, type OssPR } from "@/lib/github-oss";
 import Footer from "@/components/Footer";
 import { OssBackButton } from "../OssBackButton";
@@ -10,12 +10,6 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yugendhra.me";
 
 interface PageProps {
   params: Promise<{ org: string }>;
-}
-
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  return OPEN_SOURCE.map((o) => ({ org: o.org }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -62,6 +56,9 @@ export default async function OpenSourceOrgPage({ params }: PageProps) {
   const { org } = await params;
   const meta = ossMeta(org);
   if (!meta) notFound();
+
+  // A temporary GitHub failure should not become a cached page.
+  await connection();
 
   let prs: OssPR[] | null = null;
   try {
