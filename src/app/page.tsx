@@ -7,6 +7,7 @@ import Experience     from "@/components/Experience";
 import Projects       from "@/components/Projects";
 import OpenSource     from "@/components/OpenSource";
 import Blog           from "@/components/Blog";
+import BeyondCode     from "@/components/BeyondCode";
 import Contact        from "@/components/Contact";
 import QuoteSection    from "@/components/QuoteSection";
 import Footer         from "@/components/Footer";
@@ -47,6 +48,8 @@ export default function Home() {
 
         {/* Skills */}
         <Skills />
+
+        <BeyondCode />
 
         {/* Contact */}
         <Contact />
