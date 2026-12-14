@@ -100,4 +100,10 @@
   }
   .shelf-volume:is(:hover, :focus-visible) img { transform: translateY(-2cqw); }
   .shelf-controller:is(:hover, :focus-visible) img { transform: translateY(-1.6cqw) rotate(3deg); }
+  .shelf-objects a:active img {
+    transition-duration: 80ms;
+    transform: scale(.96);
+  }
+  .shelf-objects .shelf-handheld:active img { transform: none; }
+  .shelf-handheld:active::after { opacity: .6; transition-duration: 70ms; }
 }
