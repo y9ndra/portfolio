@@ -94,3 +94,10 @@
   transition: opacity .24s;
 }
 .shelf-handheld:is(:hover, :focus-visible, :active)::after { opacity: .38; }
+@media (prefers-reduced-motion: no-preference) {
+  .shelf-volume img, .shelf-controller img {
+    transition: transform .38s cubic-bezier(.2,.85,.25,1.35);
+  }
+  .shelf-volume:is(:hover, :focus-visible) img { transform: translateY(-2cqw); }
+  .shelf-controller:is(:hover, :focus-visible) img { transform: translateY(-1.6cqw) rotate(3deg); }
+}
