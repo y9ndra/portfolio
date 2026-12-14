@@ -24,6 +24,8 @@
   left: 11%;
   height: 20cqw;
   display: flex;
+  transform: skewX(9deg);
+  transform-origin: bottom left;
 }
 .shelf-volume {
   width: 4.9cqw;
@@ -36,6 +38,16 @@
   height: 100%;
   border-radius: .55cqw;
   box-shadow: 0 0 0 .1cqw var(--rim);
+}
+.shelf-bookend {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+  width: 4.5cqw;
+  height: 78%;
+  background: linear-gradient(105deg,#333 32%,#aaa 75%,#424242);
+  clip-path: polygon(82% 0,100% 0,100% 100%,0 100%,0 94%,82% 94%);
+  filter: brightness(1.25);
 }
 .shelf-handheld, .shelf-controller {
   position: absolute;
