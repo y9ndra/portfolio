@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Sun, Moon, Volume2, VolumeX, User2, Briefcase, Cpu, FolderGit2, GitPullRequest, BookOpen, Mail, X, ChevronDown } from "lucide-react";
+import { Sun, Moon, Volume2, VolumeX, User2, Briefcase, Cpu, Gamepad2, FolderGit2, GitPullRequest, BookOpen, Mail, X, ChevronDown } from "lucide-react";
 import { BLOGS } from "@/data/portfolio";
 import { isSoundEnabled, setSoundEnabled, subscribeSound } from "@/lib/sound";
 
@@ -15,7 +15,8 @@ const LINKS = [
   { label: "Open Source",   id: "open-source",   key: "4", icon: GitPullRequest },
   { label: "Blog",          id: "blog",          key: "5", icon: BookOpen },
   { label: "Skills",        id: "skills",        key: "6", icon: Cpu },
-  { label: "Contact",       id: "contact",       key: "7", icon: Mail },
+  { label: "Beyond Code",   id: "beyond-code",   key: "7", icon: Gamepad2 },
+  { label: "Contact",       id: "contact",       key: "8", icon: Mail },
 ];
 
 export default function Navbar() {
@@ -28,7 +29,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
-  const active = pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/projects") ? "projects" : pathname.startsWith("/open-source") ? "open-source" : homeActive;
+  const active = pathname === "/beyond-code" ? "beyond-code" : pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/projects") ? "projects" : pathname.startsWith("/open-source") ? "open-source" : homeActive;
 
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
@@ -306,7 +307,7 @@ export default function Navbar() {
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
       }
     } else {
-      router.push(`/#${id}`);
+      router.push(`/#${id}`, { scroll: id !== "beyond-code" });
     }
   };
 
@@ -425,7 +426,7 @@ export default function Navbar() {
       role="navigation" 
       aria-label="Main Navigation"
     >
-      {/* 6 Radial Section Buttons + Floating Theme Toggle */}
+      {/* Radial Section Buttons + Floating Theme Toggle */}
       <div className="radial-arc-container">
         {/* Main navigation links */}
         {LINKS.map((link, idx) => {
