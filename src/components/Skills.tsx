@@ -5,7 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { SKILLS } from "@/data/portfolio";
 
 // matter-js physics is below the fold: load it on the client, after the page is interactive
-const SkillsJar = dynamic(() => import("@/components/SkillsJar"), { ssr: false });
+function JarPlaceholder() {
+  return <div aria-hidden="true" style={{ height: 420 }} />;
+}
+
+const SkillsJar = dynamic(() => import("@/components/SkillsJar"), {
+  ssr: false,
+  loading: JarPlaceholder,
+});
 
 export default function Skills() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -63,7 +70,7 @@ export default function Skills() {
 
         {/* Interactive Physics Chamber */}
         <div data-reveal data-delay="1">
-          {loadJar ? <SkillsJar /> : <div aria-hidden="true" style={{ height: 420 }} />}
+          {loadJar ? <SkillsJar /> : <JarPlaceholder />}
         </div>
 
         {/* Accessible screen-reader & SEO semantic structure */}
