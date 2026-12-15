@@ -40,6 +40,11 @@
   border-radius: 12px;
 }
 
+html:has(.water-returning) {
+  overflow-anchor: none;
+}
+
+#about:has(.water-returning) ~ #skills .skills-jar-canvas-wrap,
 .water-stage.water-returning,
 .water-stage.water-returning .water-frame {
   transition: none;
