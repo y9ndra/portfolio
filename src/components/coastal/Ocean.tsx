@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, Maximize2, Minimize2 } from "lucide-react";
 import { attachWaterRipples, localSceneHour } from "./waterRipples";
 import { inletLighting } from "./inletLighting";
@@ -12,14 +12,15 @@ import { isHomeReturnNavigation } from "@/lib/homeReturn";
 
 // This module stays loaded during client-side navigation, but resets on a reload.
 let homeVisitedInDocument = false;
-let lastHomePosition: { top: number; section: string | null } | null = null;
+type HomePosition = { top: number; section: string | null; viewportTop?: number };
+let lastHomePosition: HomePosition | null = null;
 const HOME_POSITION_KEY = "portfolio-home-position";
 
 function readHomePosition() {
   try {
     const value = JSON.parse(sessionStorage.getItem(HOME_POSITION_KEY) || "null");
     if (value && typeof value.top === "number" && Number.isFinite(value.top) && value.top >= 0 &&
-      (typeof value.section === "string" || value.section === null)) return value as { top: number; section: string | null };
+      (typeof value.section === "string" || value.section === null)) return value as HomePosition;
   } catch { /* The page still works without storage. */ }
   return null;
 }
@@ -43,7 +44,60 @@ export default function Ocean() {
   const [returnVisit, setReturnVisit] = useState(false);
   const expanded = phase === "open";
 
+  const shelfReturn = useRef<(() => void) | null>(null);
+
+  // The expanded banner hides the rest of the document. Mount the settled
+  // layout before paint so the browser never displays the top on return.
+  useLayoutEffect(() => {
+    if (!homeVisitedInDocument && !isHomeReturnNavigation()) return;
+    const saved = lastHomePosition ?? readHomePosition();
+    if (saved?.section !== "beyond-code" || typeof saved.viewportTop !== "number" ||
+        (location.hash && location.hash !== "#beyond-code")) return;
+
+    const shelf = document.getElementById("beyond-code");
+    const main = stage.current?.closest("main");
+    if (!shelf || !main) return;
+
+    const offset = saved.viewportTop;
+
+    homeVisitedInDocument = true;
+    setReturnVisit(true);
+    setIntro("done");
+    setPhase("settled");
+    setRestoring(true);
+
+    // ResizeObserver runs after layout and before paint, including the first
+    // layout and any size changes from sections mounting above the shelf.
+    const alignShelf = () => {
+      const delta = shelf.getBoundingClientRect().top - offset;
+      if (Math.abs(delta) >= .5) window.scrollBy({ top: delta, behavior: "instant" });
+    };
+    shelfReturn.current = alignShelf;
+    const observer = new ResizeObserver(alignShelf);
+    observer.observe(main);
+    const events = new AbortController();
+    const stop = () => {
+      observer.disconnect();
+      events.abort();
+      clearTimeout(timer);
+    };
+    const finish = () => {
+      stop();
+      setRestoring(false);
+    };
+    const timer = window.setTimeout(finish, 950);
+    for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+      window.addEventListener(event, finish, { passive: true, signal: events.signal });
+    }
+    return stop;
+  }, []);
+
+  useLayoutEffect(() => {
+    if (restoring && phase === "settled") shelfReturn.current?.();
+  }, [restoring, phase]);
+
   useEffect(() => {
+    if (shelfReturn.current) return;
     let restoreFrame = 0;
     let restoreTimer = 0;
     let finalRestoreTimer = 0;
@@ -201,7 +255,11 @@ export default function Ocean() {
       if ((!link || link.target === "_blank") && (!card || event.target.closest("a, button"))) return;
       remember();
       const section = event.target.closest<HTMLElement>("section[id]");
-      lastHomePosition = { top: window.scrollY, section: section?.id ?? lastHomePosition?.section ?? null };
+      lastHomePosition = {
+        top: window.scrollY,
+        section: section?.id ?? lastHomePosition?.section ?? null,
+        viewportTop: section?.id === "beyond-code" ? section.getBoundingClientRect().top : undefined,
+      };
       clearTimeout(saveTimer);
       saveHomePosition();
       navigating = true;
