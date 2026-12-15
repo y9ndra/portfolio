@@ -14,7 +14,7 @@ export default async function Collection({
 
   return (
     <main className="wrap collection">
-      <Link href="/#beyond-code">← Back home</Link>
+      <Link href="/#beyond-code" scroll={false}>← Back home</Link>
       <h1>Beyond Code</h1>
       <nav aria-label="Collection">
         {["All", "Anime", "Games"].map(label => {
