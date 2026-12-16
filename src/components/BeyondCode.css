@@ -84,10 +84,13 @@
   outline-offset: 3px;
   z-index: 2;
 }
-.shelf-objects a:active img {
-    transition-duration: 80ms;
-    transform: scale(.96);
-  }
+.shelf-objects a {
+  transition: opacity .16s ease-out;
+}
+.shelf-objects a:active {
+  opacity: .87;
+  transition-duration: 80ms;
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .shelf-volume img, .shelf-controller img {
