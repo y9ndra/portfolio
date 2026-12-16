@@ -84,28 +84,26 @@
   outline-offset: 3px;
   z-index: 2;
 }
-.shelf-handheld::after {
-  content: "";
-  position: absolute;
-  inset: 10% 19.7% 19.7%;
-  background: white;
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  transition: opacity .24s;
-}
-.shelf-handheld:is(:hover, :focus-visible, :active)::after { opacity: .38; }
+.shelf-objects a:active img {
+    transition-duration: 80ms;
+    transform: scale(.96);
+  }
+
 @media (prefers-reduced-motion: no-preference) {
   .shelf-volume img, .shelf-controller img {
     transition: transform .38s cubic-bezier(.2,.85,.25,1.35);
   }
-  .shelf-volume:is(:hover, :focus-visible) img { transform: translateY(-2cqw); }
-  .shelf-controller:is(:hover, :focus-visible) img { transform: translateY(-1.6cqw) rotate(3deg); }
-  .shelf-objects a:active img {
-    transition-duration: 80ms;
-    transform: scale(.96);
+  .shelf-handheld img {
+    transform-origin: bottom center;
+    transition: transform .45s cubic-bezier(.22, 1, .36, 1);
   }
-  .shelf-objects .shelf-handheld:active img { transform: none; }
-  .shelf-handheld:active::after { opacity: .6; transition-duration: 70ms; }
+  .shelf-volume { --lift: translateY(-2cqw); }
+  .shelf-controller { --lift: translateY(-1.6cqw) rotate(3deg); }
+  .shelf-handheld { --lift: translateY(-1.2cqw) rotate(-2deg); }
+  .shelf-objects a:focus-visible img { transform: var(--lift); }
+  @media (hover: hover) {
+    .shelf-objects a:hover img { transform: var(--lift); }
+  }
 }
 
 /* Assemble the shelf once, keeping the image transforms free for hover. */
