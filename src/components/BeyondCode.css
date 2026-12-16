@@ -107,3 +107,64 @@
   .shelf-objects .shelf-handheld:active img { transform: none; }
   .shelf-handheld:active::after { opacity: .6; transition-duration: 70ms; }
 }
+
+/* Assemble the shelf once, keeping the image transforms free for hover. */
+#beyond-code .media-shelf[data-reveal] {
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .media-shelf.visible:not(.reveal-restored) {
+    & .shelf-plank {
+      animation: shelf-extend 660ms cubic-bezier(.2,.8,.22,1) backwards;
+    }
+    & .shelf-bookend {
+      animation: shelf-place 480ms ease-out 240ms backwards;
+    }
+    & .shelf-volume {
+      transform-origin: bottom left;
+      animation: shelf-lean 630ms cubic-bezier(.22,.75,.3,1) 315ms backwards;
+    }
+    & .shelf-volume:nth-of-type(2) { animation-delay: 400ms; }
+    & .shelf-volume:nth-of-type(3) { animation-delay: 480ms; }
+    & .shelf-volume:nth-of-type(4) { animation-delay: 565ms; }
+    & .shelf-volume:nth-of-type(5) { animation-delay: 645ms; }
+    & .shelf-handheld {
+      animation: shelf-place 690ms cubic-bezier(.18,.78,.24,1) 510ms backwards;
+    }
+    & .shelf-controller {
+      transform-origin: bottom center;
+      animation: shelf-land 645ms ease-out 765ms backwards;
+    }
+    & .proj-view-all-wrap {
+      animation: shelf-place 450ms ease-out 1035ms backwards;
+    }
+  }
+}
+
+.media-shelf.visible a:focus-visible,
+.media-shelf.visible .proj-view-all-wrap:focus-within {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+@keyframes shelf-extend {
+  from { opacity: 0; transform: scaleX(.08); }
+  35% { opacity: 1; }
+}
+@keyframes shelf-place {
+  from { opacity: 0; transform: translateY(2cqw); }
+}
+@keyframes shelf-lean {
+  from { opacity: 0; transform: translate(1.5cqw,-3cqw) rotate(13deg); }
+  52% { opacity: 1; transform: translateY(0) rotate(7deg); }
+  82% { transform: rotate(-1deg); }
+  to { transform: rotate(0); }
+}
+@keyframes shelf-land {
+  from { opacity: 0; transform: translate(3cqw,-4cqw) rotate(8deg); }
+  60% { opacity: 1; transform: translateY(0) rotate(-2deg); }
+  80% { transform: translateY(-.5cqw) rotate(1deg); }
+  to { transform: none; }
+}
