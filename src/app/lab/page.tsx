@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function LabPage() {
-  redirect("/lab/tabletops");
+  redirect("/lab/bookshelf");
 }
