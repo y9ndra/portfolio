@@ -499,7 +499,9 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
   transform-origin: bottom right;
   rotate: 22deg;
 }
-
+.row-3 .upright:first-child button:is(:hover, :focus-visible) {
+  transform: translateX(-1.35cqw);
+}
 .row-1 .upright button:first-child,
 .row-3 .upright:last-child button:first-child {
   transform-origin: bottom right;
