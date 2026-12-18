@@ -522,3 +522,6 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
   transform: scaleX(-1);
   filter: saturate(.15) brightness(var(--ship-light, .91)) drop-shadow(-.32cqw .12cqw .38cqw #0009);
 }
+[data-theme="dark"] .rack .row-1 {
+  --ship-light: .82;
+}
