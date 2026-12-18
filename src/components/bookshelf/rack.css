@@ -542,3 +542,5 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
 .collection-rack .rack-pair article { padding: 0; border: none; max-width: 490px; }
 .collection-rack .rack-heading h2 { margin: 0; }
 .collection-rack .rack-spine[aria-current] { outline: 2px solid #fff; outline-offset: 1px; }
+:root:not([data-theme="light"]) .collection-rack .rack { --rack-finish: saturate(.28) brightness(.72); }
+:root:not([data-theme="light"]) .collection-rack .row-1 { --ship-light: .82; }
