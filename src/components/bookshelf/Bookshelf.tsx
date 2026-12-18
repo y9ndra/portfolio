@@ -243,6 +243,11 @@ export default function Bookshelf({
                                 peek(i, theme, e.currentTarget);
                             }}
                             onPointerLeave={() => show(null)}
+                            onFocus={(e) => {
+                              if (e.currentTarget.matches(":focus-visible"))
+                                peek(i, theme, e.currentTarget);
+                            }}
+                            onBlur={() => show(null)}
                             onClick={(e) => inspect(i, theme, e.currentTarget)}
                           >
                             <span
