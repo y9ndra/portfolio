@@ -508,3 +508,17 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
   rotate: 10deg;
   margin-right: 4.25cqw;
 }
+
+.row-1::before {
+  content: "";
+  position: absolute;
+  bottom: -3.65%;
+  left: 10%;
+  height: 98%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: url("./merry.webp") center / contain no-repeat,
+    radial-gradient(ellipse 35% 2% at 49% 97.4%, #000e 35%, transparent);
+  transform: scaleX(-1);
+  filter: saturate(.15) brightness(var(--ship-light, .91)) drop-shadow(-.32cqw .12cqw .38cqw #0009);
+}
