@@ -537,3 +537,7 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
     radial-gradient(ellipse 12% 31% at 66% 80%, #fffadc18, transparent);
   mix-blend-mode: soft-light;
 }
+
+.collection-rack.rack-lab { padding: 2rem 0 0; }
+.collection-rack .rack-pair article { padding: 0; border: none; max-width: 490px; }
+.collection-rack .rack-heading h2 { margin: 0; }
