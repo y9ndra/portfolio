@@ -464,6 +464,40 @@
     background-position: 0;
   }
 }
+@media (max-width: 950px) {
+  .bc-panels {
+    flex-direction: column;
+    align-items: center;
+  }
+  .bc-panel {
+    width: 100%;
+  }
+}
+@container (max-width:450px) {
+  .bc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bc-hero {
+    min-height: 75cqw;
+  }
+  .bc-hero p {
+    font-size: 12px;
+  }
+  .bc-detail {
+    padding-right: 15px;
+  }
+  .bc-card em {
+    font-size: 12px;
+  }
+}
+@media (hover: none) {
+  .bc-float {
+    display: none;
+  }
+  .bc-grid .bc-poster {
+    filter: grayscale(0.35);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .bc-panel * {
     animation: none !important;
