@@ -525,3 +525,15 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
 [data-theme="dark"] .rack .row-1 {
   --ship-light: .82;
 }
+
+
+/* The plant is part of the cabinet photo. Keep the light on its leaves. */
+.row-4::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 19% 55% at 79% 49%, #fffadc26, transparent),
+    radial-gradient(ellipse 12% 31% at 66% 80%, #fffadc18, transparent);
+  mix-blend-mode: soft-light;
+}
