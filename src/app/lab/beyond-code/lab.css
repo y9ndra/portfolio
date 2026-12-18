@@ -439,3 +439,38 @@
   color: inherit;
   margin-bottom: 12px;
 }
+@keyframes bc-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@keyframes bc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes bc-turn {
+  from {
+    opacity: 0;
+    transform: perspective(550px) rotateY(75deg);
+  }
+}
+@keyframes bc-shine {
+  from {
+    background-position: 100%;
+  }
+  to {
+    background-position: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-panel * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.bc-hero > svg,
+.bc-hero > div {
+  animation: bc-fade 0.45s ease-out;
+}
