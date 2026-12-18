@@ -495,7 +495,10 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
 }
 .row-2 .upright button:last-child { rotate: -15deg; margin-left: 6.2cqw; }
 .row-4 .upright button:last-child { margin-left: 4.2cqw; }
-
+.row-3 .upright:first-child button {
+  transform-origin: bottom right;
+  rotate: 22deg;
+}
 
 .row-1 .upright button:first-child,
 .row-3 .upright:last-child button:first-child {
