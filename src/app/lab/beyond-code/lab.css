@@ -1,0 +1,441 @@
+.bc-lab {
+  max-width: 1480px;
+  margin: auto;
+  padding: 24px clamp(12px, 3vw, 48px) 140px;
+  font: 14px/1.5 var(--font-sans-alt);
+}
+.bc-lab :is(button, select) {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.bc-lab
+  :is(
+    header,
+    header div,
+    header a,
+    nav,
+    .bc-top,
+    .bc-tabs,
+    .bc-tools,
+    .bc-controls,
+    .bc-profile,
+    .bc-profile button,
+    .bc-score,
+    .bc-grid button > div
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.bc-lab :is(header, .bc-top, .bc-grid button > div) {
+  justify-content: space-between;
+}
+.bc-lab header,
+.bc-lab nav {
+  flex-wrap: wrap;
+}
+.bc-lab header div {
+  gap: 2px;
+}
+.bc-lab
+  :is(
+    header button,
+    nav button,
+    .bc-tools button,
+    select,
+    .bc-profile button,
+    .bc-controls button
+  ) {
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  font-size: 13px;
+}
+.bc-lab :is(header, nav) button[aria-pressed="true"],
+.bc-lab .bc-profile button {
+  color: var(--bg);
+  background: var(--t1);
+}
+.bc-lab nav {
+  margin: 22px 0 12px;
+  gap: 6px;
+}
+.bc-lab button:hover {
+  border-color: var(--t2);
+}
+.bc-note,
+.bc-panel p,
+.bc-lab small {
+  color: var(--t2);
+}
+.bc-note {
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.bc-panels {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+}
+.bc-panel[data-theme="dark"] {
+  --bg: #101010;
+  --bg-2: #191919;
+  --border: #323232;
+  --t1: #ededeb;
+  --t2: #aaa;
+  color-scheme: dark;
+}
+.bc-panel {
+  flex: 1;
+  min-width: 0;
+  max-width: 730px;
+  background: var(--bg);
+  color: var(--t1);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: clamp(18px, 2.7vw, 40px);
+  container-type: inline-size;
+  overflow: hidden;
+}
+.bc-lab small {
+  font: 11px/1.4 var(--font-mono, monospace);
+}
+.bc-top > small {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.bc-panel h1,
+.bc-panel h3 {
+  font: 500 clamp(34px, 8cqw, 54px) / 1.16 var(--font-serif);
+  letter-spacing: -0.045em;
+  margin: 24px 0 8px;
+}
+.bc-panel h3 {
+  font-size: clamp(22px, 5cqw, 34px);
+  margin: 6px 0 12px;
+}
+.bc-tabs {
+  border-bottom: 1px solid var(--border);
+  margin: 18px 0 24px;
+}
+.bc-tabs button {
+  padding: 10px 14px;
+  color: var(--t2);
+  border-bottom: 2px solid transparent;
+}
+.bc-tabs button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--t1);
+}
+.bc-view,
+.bc-detail,
+.bc-inline,
+.bc-profile p {
+  animation: bc-in 0.38s ease-out both;
+}
+.bc-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 15px;
+  margin-top: 16px;
+}
+.bc-grid button {
+  text-align: left;
+  min-width: 0;
+}
+.bc-poster {
+  display: block;
+  position: relative;
+  aspect-ratio: 0.72;
+  overflow: hidden;
+  border-radius: 6px;
+  color: white;
+  box-shadow: 0 5px 14px #0002;
+}
+.bc-poster strong {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 20% 6% 8%;
+  font: 700 clamp(14px, 3.1cqw, 24px) / 1.05 var(--font-serif);
+  text-align: center;
+  background: linear-gradient(transparent, #0008);
+  text-shadow: 0 2px 4px #0006;
+}
+.bc-grid .bc-poster,
+.bc-strip button {
+  filter: grayscale(1);
+  transition:
+    filter 0.45s,
+    transform 0.4s;
+}
+.bc-grid button:is(:hover, :focus-visible, [aria-pressed="true"]) .bc-poster,
+.bc-strip button:is(:hover, [aria-pressed="true"]) {
+  filter: none;
+  transform: translateY(-4px);
+}
+.bc-grid b {
+  display: block;
+  margin: 10px 0 3px;
+}
+.bc-lab .bc-score {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 12px;
+}
+.bc-detail,
+.bc-inline,
+.bc-book {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 5%;
+  margin: 16px 0 26px;
+}
+.bc-detail > svg,
+.bc-inline > svg {
+  width: 37%;
+  flex: none;
+  border-radius: 6px;
+  aspect-ratio: 1.15;
+}
+.bc-detail button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 24px;
+}
+.bc-detail p,
+.bc-book p {
+  margin-bottom: 12px;
+}
+.bc-books {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  height: 38cqw;
+  border-bottom: 9px double var(--t2);
+  margin-bottom: 32px;
+  gap: 2px;
+  box-shadow: 0 12px 12px -12px #0005;
+}
+.bc-books button {
+  height: 86%;
+  transition: transform 0.35s;
+  display: flex;
+}
+.bc-books button:is(:hover, [aria-pressed="true"]) {
+  transform: translateY(-4cqw) rotate(-3deg);
+}
+.bc-books img {
+  height: 100%;
+  width: auto;
+  border-radius: 3px;
+}
+.bc-books span {
+  writing-mode: vertical-rl;
+  display: block;
+  background: var(--t1);
+  color: var(--bg);
+  padding: 4px 2cqw;
+  border-radius: 4px;
+  font-size: 2.25cqw;
+}
+.bc-book .bc-poster {
+  flex: 0 0 34%;
+  transform-origin: left;
+  animation: bc-turn 0.55s ease-out;
+}
+.bc-hero,
+.bc-console {
+  position: relative;
+  isolation: isolate;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #111;
+  color: white;
+  animation: bc-in 0.45s ease-out;
+}
+.bc-hero {
+  min-height: 53cqw;
+  display: flex;
+  align-items: end;
+  padding: 5%;
+}
+.bc-hero > svg,
+.bc-console > svg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: transform 1s;
+}
+.bc-hero:hover > svg {
+  transform: scale(1.045);
+}
+.bc-hero:after,
+.bc-console:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(20deg, #060608ee, transparent 78%);
+}
+.bc-lab :is(.bc-hero, .bc-console) :is(small, p) {
+  color: #eee;
+}
+.bc-strip {
+  display: flex;
+  gap: 8px;
+  margin: 22px 0;
+}
+.bc-strip button {
+  flex: 1;
+  border-radius: 5px;
+  overflow: hidden;
+  aspect-ratio: 1.45;
+}
+.bc-strip button[aria-pressed="true"] {
+  outline: 1px solid;
+  outline-offset: 3px;
+}
+.bc-controls {
+  justify-content: center;
+}
+.bc-controls button svg {
+  width: 16px;
+  height: 16px;
+}
+.bc-list > div {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+.bc-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 0;
+  text-align: left;
+}
+.bc-list b {
+  flex: 1;
+  font-size: clamp(15px, 3.5cqw, 22px);
+  font-weight: 500;
+  transition: transform 0.25s;
+}
+.bc-list button:hover b {
+  transform: translateX(5px);
+}
+.bc-float {
+  position: absolute;
+  width: 21%;
+  top: 50%;
+  right: 21%;
+  transform: translateY(-50%) rotate(6deg);
+  pointer-events: none;
+  z-index: 3;
+  animation: bc-fade 0.24s;
+}
+.bc-tools {
+  margin: 12px 0;
+}
+.bc-card {
+  position: relative;
+  aspect-ratio: 0.61;
+  perspective: 800px;
+}
+.bc-card > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  padding: 5%;
+  border-radius: 9px;
+  backface-visibility: hidden;
+  transition: transform 0.6s;
+  gap: 6px;
+  text-align: center;
+}
+.bc-card .bc-poster {
+  width: 100%;
+}
+.bc-card > span:last-child,
+.bc-card[aria-pressed="true"] > span:first-child {
+  transform: rotateY(180deg);
+}
+.bc-card[aria-pressed="true"] > span:last-child {
+  transform: rotateY(360deg);
+}
+.bc-card:hover > span:first-child:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 32%, #fff5, transparent 64%);
+  background-size: 300%;
+  animation: bc-shine 0.9s forwards;
+}
+.bc-console,
+.bc-cinema {
+  touch-action: pan-y;
+  user-select: none;
+}
+.bc-console {
+  text-align: center;
+  padding: 9% 4% 6%;
+}
+.bc-console > svg {
+  filter: blur(14px) brightness(0.67);
+  transform: scale(1.15);
+}
+.bc-console .bc-controls button {
+  background: transparent;
+  border-color: #fff5;
+}
+.bc-console p {
+  margin: 14px 0;
+}
+.bc-deck {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8%;
+}
+.bc-deck button {
+  width: 30%;
+  transition: transform 0.45s;
+  filter: grayscale(1);
+  opacity: 0.65;
+}
+.bc-deck button[aria-pressed="true"] {
+  transform: scale(1.18);
+  z-index: 1;
+  opacity: 1;
+  filter: none;
+  animation: bc-fade 0.4s;
+}
+.bc-profile {
+  margin: 0 0 24px;
+  gap: 6%;
+}
+.bc-profile .character-lab-avatar {
+  width: clamp(85px, 20cqw, 128px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--border);
+}
+.bc-profile p {
+  font: italic clamp(16px, 3.5cqw, 22px) / 1.35 var(--font-serif);
+  color: inherit;
+  margin-bottom: 12px;
+}
