@@ -291,6 +291,10 @@ export default function Bookshelf({
         onClick={(e) => {
           if (e.target === e.currentTarget) animateCard(true);
         }}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") shift(-1);
+          if (e.key === "ArrowRight") shift(1);
+        }}
       >
         <section>
           <header>
