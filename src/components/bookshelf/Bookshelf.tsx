@@ -125,6 +125,7 @@ export default function Bookshelf({
   const [tone, setTone] = useState("Light");
   const dialog = useRef<HTMLDialogElement>(null);
   const origin = useRef<HTMLButtonElement | null>(null);
+  const touch = useRef(0);
   const shift = (n: number) =>
     select((v) => (v + n + books.length) % books.length);
   function animateCard(close = false) {
@@ -294,6 +295,11 @@ export default function Bookshelf({
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") shift(-1);
           if (e.key === "ArrowRight") shift(1);
+        }}
+        onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          const d = e.changedTouches[0].clientX - touch.current;
+          if (Math.abs(d) > 45) shift(d < 0 ? 1 : -1);
         }}
       >
         <section>
