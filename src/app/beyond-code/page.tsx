@@ -1,5 +1,5 @@
+import Bookshelf from "@/components/bookshelf/Bookshelf";
 import Link from "next/link";
-import { manga } from "@/data/anime";
 import "./collection.css";
 
 export const metadata = { title: "Beyond Code — Yugendhra E" };
@@ -28,13 +28,8 @@ export default async function Collection({
         })}
       </nav>
       {active !== "games" && (
-        <section>
-          <h2>Anime</h2>
-          <ul>
-            {manga.map(([slug, name]) => (
-              <li key={slug} aria-current={title === slug ? "true" : undefined}>{name}</li>
-            ))}
-          </ul>
+        <section className="rack-lab collection-rack" aria-label="Anime">
+          <Bookshelf />
         </section>
       )}
       {active !== "anime" && (
