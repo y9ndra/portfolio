@@ -3,7 +3,7 @@
 .collection nav { display: flex; gap: 1.5rem; }
 .collection a { color: var(--t2); font-size: .875rem; }
 .collection a:is(:hover, [aria-current]) { color: inherit; text-decoration: underline; text-underline-offset: .35rem; }
-.collection h2 { margin: 2rem 0 .75rem; font-size: 1.15rem; }
+.collection > section:not(.collection-rack) h2 { margin: 2rem 0 .75rem; font-size: 1.15rem; }
 .collection ul { list-style: none; padding: 0; }
 .collection li { padding: .65rem 1rem; border-radius: .4rem; }
 .collection li[aria-current] { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 650; }
