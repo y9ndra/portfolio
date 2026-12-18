@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { manga } from "@/data/anime";
 import Art from "@/components/bookshelf/Art";
-import walnut from "./tall.webp";
+import walnut from "@/components/bookshelf/tall.webp";
 import "./rack.css";
 
 const books = [

@@ -519,7 +519,7 @@ body:has(.rack-lab) nav[aria-label="Main Navigation"] {
   height: 103%;
   border-radius: 0 0 10% 10%;
   filter: none;
-  background: url("./tall.webp") 9.65% 91.4% / 3500% 5500% no-repeat;
+  background: url("../../../components/bookshelf/tall.webp") 9.65% 91.4% / 3500% 5500% no-repeat;
   box-shadow: inset 0 4px 5px -2px #000b, inset 2px 0 2px #fff2,
     inset -4px -1px 3px #0005, 0 2px 3px #0006;
 }
