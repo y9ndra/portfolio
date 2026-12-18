@@ -541,3 +541,4 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
 .collection-rack.rack-lab { padding: 2rem 0 0; }
 .collection-rack .rack-pair article { padding: 0; border: none; max-width: 490px; }
 .collection-rack .rack-heading h2 { margin: 0; }
+.collection-rack .rack-spine[aria-current] { outline: 2px solid #fff; outline-offset: 1px; }

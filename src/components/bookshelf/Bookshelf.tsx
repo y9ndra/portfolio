@@ -114,6 +114,7 @@ function Info({ id }: { id: number }) {
 export default function Bookshelf({
   mode = "Site",
   base = 2,
+  selected = -1,
 }: { mode?: string; base?: number; selected?: number }) {
   const [preview, show] = useState<{
     id: number;
@@ -230,6 +231,7 @@ export default function Bookshelf({
                           <button
                             className="rack-spine"
                             key={title}
+                            aria-current={i === selected ? "true" : undefined}
                             data-book={i}
                             aria-label={title}
                             aria-haspopup="dialog"
