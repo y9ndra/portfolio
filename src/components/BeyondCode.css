@@ -28,7 +28,7 @@
   transform-origin: bottom left;
 }
 .shelf-volume {
-  width: 4.9cqw;
+  width: 4cqw;
   height: 100%;
   position: relative;
   box-shadow: 0 2px 4px var(--shade);
