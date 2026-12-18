@@ -486,3 +486,20 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
 .stack .rack-spine::after {
   background: linear-gradient(#0005, #fff2 18%, transparent 53%, #0005);
 }
+
+/* Outside volumes lean into the row, pivoting on the lower contact corner. */
+:is(.row-0, .row-2, .row-4) .upright button:last-child {
+  transform-origin: bottom left;
+  rotate: -10deg;
+  margin-left: 4.1cqw;
+}
+.row-2 .upright button:last-child { rotate: -15deg; margin-left: 6.2cqw; }
+.row-4 .upright button:last-child { margin-left: 4.2cqw; }
+
+
+.row-1 .upright button:first-child,
+.row-3 .upright:last-child button:first-child {
+  transform-origin: bottom right;
+  rotate: 10deg;
+  margin-right: 4.25cqw;
+}
