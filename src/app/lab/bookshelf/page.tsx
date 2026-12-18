@@ -13,7 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { manga } from "@/data/anime";
-import Art from "../beyond-code/Art";
+import Art from "@/components/bookshelf/Art";
 import walnut from "./tall.webp";
 import "./rack.css";
 
