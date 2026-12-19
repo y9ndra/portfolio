@@ -779,3 +779,20 @@ body:has(.gm-modal[open]) {
     background: linear-gradient(transparent, #080808e6 68%);
   }
 }
+
+.v8 .gm-cases::before,
+.v8 .gm-cases::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(.4cqw .25cqw .32cqw #0009);
+}
+.v8 .gm-cases::before {
+  left: 82%;
+  bottom: 28.95%;
+  width: 11.5%;
+  aspect-ratio: 240 / 197;
+  background: url("./pothos.webp") center / contain no-repeat,
+    radial-gradient(ellipse 35% 5% at 51% 96%, #000d, transparent);
+  filter: saturate(.54) brightness(1.22) drop-shadow(.4cqw .15cqw .3cqw #0009);
+}
