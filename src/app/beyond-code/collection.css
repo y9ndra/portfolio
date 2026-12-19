@@ -89,6 +89,15 @@
 .collection .rack {
   margin-bottom: -11cqw;
 }
+.collection-page .footer-row {
+  flex-direction: row;
+  align-items: center;
+  padding-block: 1rem 1.75rem;
+  gap: .5rem;
+}
+@media (max-width: 650px) {
+  .collection-page .footer-row { padding-block: .55rem 5rem; }
+}
 @media (max-width: 420px) {
   .collection .section-title { padding-inline: .7rem; }
   .collection .collection-switch a { gap: .2rem; }
