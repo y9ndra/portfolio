@@ -322,7 +322,7 @@ body:has(.rack-modal[open]) {
 @keyframes rack-in {
   from {
     opacity: 0;
-    transform: translateY(-2cqw) rotate(4deg);
+    transform: translateY(-1.2cqw);
   }
 }
 @keyframes rack-pop {
