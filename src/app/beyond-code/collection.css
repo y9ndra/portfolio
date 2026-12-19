@@ -109,3 +109,7 @@
 }
 .collection .collection-rack { width: 100%; margin: 0; }
 .collection .rack-pair { min-height: 16rem; }
+@media (max-height: 600px) {
+  .collection .proj-detail-back-wrap { padding-block: .6rem .25rem; }
+  .collection .proj-page-header { padding-top: .25rem; margin-bottom: .25rem; }
+}
