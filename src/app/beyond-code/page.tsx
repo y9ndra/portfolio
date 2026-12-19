@@ -1,4 +1,5 @@
 import { BookOpen, Gamepad2 } from "lucide-react";
+import Footer from "@/components/Footer";
 import Bookshelf from "@/components/bookshelf/Bookshelf";
 import Link from "next/link";
 import { books } from "@/data/animeCollection";
@@ -69,6 +70,7 @@ export default async function Collection({
           )}
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

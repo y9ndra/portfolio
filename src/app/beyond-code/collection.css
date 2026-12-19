@@ -43,3 +43,15 @@
 @media (prefers-reduced-motion: reduce) {
   .collection-switch::before, .collection-switch a { transition: none; }
 }
+
+.collection .proj-detail-back-wrap,
+.collection .proj-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+.collection .section-head { margin: 0; }
+.collection .proj-page-header { margin-bottom: .6rem; }
+.collection .collection-switch { width: min(100%, 13rem); margin: 0; }
+.collection .collection-switch a { min-height: 30px; font-size: .8rem; }
