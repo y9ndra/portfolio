@@ -796,3 +796,10 @@ body:has(.gm-modal[open]) {
     radial-gradient(ellipse 35% 5% at 51% 96%, #000d, transparent);
   filter: saturate(.54) brightness(1.22) drop-shadow(.4cqw .15cqw .3cqw #0009);
 }
+.v8 .gm-cases::after {
+  left: 47%;
+  bottom: 11.7%;
+  width: 6.8%;
+  aspect-ratio: 1;
+  background: url("./cube.svg") center / contain no-repeat;
+}

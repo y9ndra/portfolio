@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="shine" x2=".4" y2="1">
+      <stop stop-color="#fff" stop-opacity=".32"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".03"/>
+      <stop offset="1" stop-opacity=".24"/>
+    </linearGradient>
+    <path id="grid" d="M30 0V90M60 0V90M0 30H90M0 60H90" stroke="#191819" stroke-width="4"/>
+    <g id="finish">
+      <use href="#grid"/>
+      <rect width="90" height="90" rx="5" fill="url(#shine)" stroke="#171616" stroke-width="4"/>
+    </g>
+  </defs>
+  <ellipse cx="52" cy="93" rx="46" ry="6" opacity=".6"/>
+  <g transform="matrix(.65 .09 -.36 .14 35 2)">
+    <rect width="90" height="90" fill="#eee1c5"/>
+    <path fill="#ce783b" d="M0 0h30v30H0zM60 60h30v30H60z"/>
+    <path fill="#457466" d="M30 60h30v30H30zM60 0h30v30H60z"/>
+    <use href="#finish"/>
+  </g>
+  <g transform="matrix(.65 .09 0 .8 2.6 14.6)">
+    <rect width="90" height="90" fill="#b04332"/>
+    <path fill="#e1b650" d="M30 0h30v30H30zM60 60h30v30H60z"/>
+    <path fill="#e2dccc" d="M0 30h30v30H0zM60 0h30v30H60z"/>
+    <path fill="#366087" d="M30 60h30v30H30z"/>
+    <use href="#finish"/>
+  </g>
+  <g transform="matrix(.36 -.14 0 .8 61.1 22.7)">
+    <rect width="90" height="90" fill="#305674"/>
+    <path fill="#918f83" d="M0 30h30v30H0zM60 0h30v30H60z"/>
+    <path fill="#9b602c" d="M30 0h30v30H30zM60 60h30v30H60z"/>
+    <path fill="#28614c" d="M30 60h30v30H30z"/>
+    <use href="#finish"/>
+  </g>
+</svg>
