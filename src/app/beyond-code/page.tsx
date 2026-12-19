@@ -1,7 +1,25 @@
+import { BookOpen, Gamepad2 } from "lucide-react";
 import Bookshelf from "@/components/bookshelf/Bookshelf";
 import Link from "next/link";
+import { books } from "@/data/animeCollection";
 import { manga } from "@/data/anime";
 import "./collection.css";
+
+const ArrowLeft = () => (
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden
+  >
+    <path d="M10 3L5 8l5 5" />
+  </svg>
+);
 
 export const metadata = { title: "Beyond Code — Yugendhra E" };
 
@@ -11,34 +29,46 @@ export default async function Collection({
   searchParams: Promise<{ tab?: string; title?: string }>;
 }) {
   const { tab, title } = await searchParams;
-  const active = tab === "games" || tab === "anime" ? tab : "all";
+  const active = tab === "games" ? "games" : "anime";
 
   return (
-    <main className="wrap collection">
-      <Link href="/#beyond-code" scroll={false}>← Back home</Link>
-      <h1>Beyond Code</h1>
-      <nav aria-label="Collection">
-        {["All", "Anime", "Games"].map(label => {
-          const id = label.toLowerCase();
-          return (
-            <Link key={id} replace href={id === "all" ? "/beyond-code" : `/beyond-code?tab=${id}`}
-              aria-current={active === id ? "page" : undefined}>
-              {label}
+    <div className="collection-page">
+      <main className="proj-page-main">
+        <div className="wrap collection">
+          <div className="proj-detail-back-wrap a0">
+            <Link href="/#beyond-code" scroll={false} className="proj-detail-back">
+              <ArrowLeft /> <span className="btn-label">Back to Home</span>
             </Link>
-          );
-        })}
-      </nav>
-      {active !== "games" && (
-        <section className="rack-lab collection-rack" aria-label="Anime">
-          <Bookshelf selected={manga.findIndex(([slug]) => slug === title)} />
-        </section>
-      )}
-      {active !== "anime" && (
-        <section>
-          <h2>Games</h2>
-          <ul><li>Sekiro</li></ul>
-        </section>
-      )}
-    </main>
+            <span className="collection-count">
+              {active === "anime" ? books.length + " titles" : "1 game"}
+            </span>
+          </div>
+          <header className="proj-page-header a1">
+            <h1 className="sr-only">Beyond Code</h1>
+            <div className="section-head section-head-split">
+              <span className="section-title">Beyond Code</span>
+            </div>
+            <nav className="collection-switch" aria-label="Collection">
+              <Link replace href="/beyond-code?tab=anime" aria-current={active === "anime" ? "page" : undefined}>
+                <BookOpen size={15} aria-hidden /> Anime
+              </Link>
+              <Link replace href="/beyond-code?tab=games" aria-current={active === "games" ? "page" : undefined}>
+                <Gamepad2 size={16} aria-hidden /> Games
+              </Link>
+            </nav>
+          </header>
+          {active !== "games" && (
+            <section className="rack-lab collection-rack" aria-label="Anime">
+              <Bookshelf selected={manga.findIndex(([slug]) => slug === title)} />
+            </section>
+          )}
+          {active !== "anime" && (
+            <section>
+              <ul><li>Sekiro</li></ul>
+            </section>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
