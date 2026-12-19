@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Rotate3d } from "lucide-react";
 import { books, series } from "@/data/animeCollection";
 import posters from "./posters.json";
+import previews from "./previews.webp";
 
 export default function Poster({
   id,
@@ -16,15 +17,25 @@ export default function Poster({
   const entry = posters[id];
   const [name, genre] = books[id];
   const front = (
-    <span className="poster-front" aria-hidden={back}>
-      <Image
-        src={fallback ? entry.backup : entry.poster}
-        alt=""
-        unoptimized
-        loading="eager"
-        fill
-        onError={() => retry(true)}
-      />
+    <span
+      className="poster-front"
+      aria-hidden={back}
+      style={{
+        backgroundImage: `url("${previews.src}")`,
+        backgroundSize: "600% 600%",
+        backgroundPosition: `${(id % 6) * 20}% ${Math.floor(id / 6) * 20}%`,
+      }}
+    >
+      {enlarged && (
+        <Image
+          src={fallback ? entry.backup : entry.poster}
+          alt=""
+          unoptimized
+          loading="lazy"
+          fill
+          onError={() => retry(true)}
+        />
+      )}
       <strong>{name}</strong>
     </span>
   );

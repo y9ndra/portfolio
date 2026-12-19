@@ -15,6 +15,8 @@ import {
 
 
 import Poster from "./Poster";
+import { preload } from "react-dom";
+import previews from "./previews.webp";
 import walnut from "./tall.webp";
 import "./rack.css";
 import "./poster.css";
@@ -66,6 +68,7 @@ export default function Bookshelf({
   selected = -1,
   renderCard = renderPoster,
 }: { mode?: string; base?: number; selected?: number; renderCard?: (id: number, enlarged: boolean) => React.ReactNode }) {
+  if (renderCard === renderPoster) preload(previews.src, { as: "image" });
   const [preview, show] = useState<{
     id: number;
     x: number;
