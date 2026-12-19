@@ -66,7 +66,7 @@ const shelves = [
     [64, "stack", 2],
   ],
   [
-    [-41, "upright", 2],
+    [-42.5, "upright", 2],
     [64, "stack", 3],
   ],
   [
