@@ -44,6 +44,20 @@
   .collection-switch::before, .collection-switch a { transition: none; }
 }
 
+.collection-page {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: 100dvh;
+}
+.collection-page .proj-page-main {
+  min-height: 0;
+  padding: 0;
+  display: flex;
+}
+.collection {
+  display: flex;
+  flex-direction: column;
+}
 .collection .proj-detail-back-wrap,
 .collection .proj-page-header {
   display: flex;
@@ -55,6 +69,26 @@
 .collection .proj-page-header { margin-bottom: .6rem; }
 .collection .collection-switch { width: min(100%, 13rem); margin: 0; }
 .collection .collection-switch a { min-height: 30px; font-size: .8rem; }
+.collection .collection-rack,
+.collection .collection-rack > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.collection .rack-pair {
+  flex: 1;
+  min-height: 23rem;
+  container-type: size;
+  align-items: center;
+  justify-content: center;
+}
+.collection .rack-pair article {
+  flex: none;
+  width: min(100%, 52cqh, 490px);
+}
+.collection .rack {
+  margin-bottom: -11cqw;
+}
 @media (max-width: 420px) {
   .collection .section-title { padding-inline: .7rem; }
   .collection .collection-switch a { gap: .2rem; }
@@ -64,3 +98,5 @@
 @media (max-width: 350px) {
   .collection .collection-switch svg { display: none; }
 }
+.collection .collection-rack { width: 100%; margin: 0; }
+.collection .rack-pair { min-height: 16rem; }
