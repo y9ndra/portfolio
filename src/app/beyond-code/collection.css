@@ -55,3 +55,12 @@
 .collection .proj-page-header { margin-bottom: .6rem; }
 .collection .collection-switch { width: min(100%, 13rem); margin: 0; }
 .collection .collection-switch a { min-height: 30px; font-size: .8rem; }
+@media (max-width: 420px) {
+  .collection .section-title { padding-inline: .7rem; }
+  .collection .collection-switch a { gap: .2rem; }
+  .collection .collection-switch { max-width: 11rem; }
+  .collection-page .footer-views { display: none; }
+}
+@media (max-width: 350px) {
+  .collection .collection-switch svg { display: none; }
+}
