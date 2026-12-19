@@ -1,7 +1,7 @@
 "use client";
 
 
-import { books, films } from "@/data/animeCollection";
+import { books, films, series } from "@/data/animeCollection";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import {
