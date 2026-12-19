@@ -24,7 +24,6 @@ export default function BookshelfLab() {
               aria-pressed={mode === m}
               onClick={() => {
                 setMode(m);
-                show(null);
               }}
             >
               {m}
