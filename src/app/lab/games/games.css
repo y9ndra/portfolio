@@ -730,3 +730,52 @@ body:has(.gm-modal[open]) {
 .v8 .gm-photo {
   clip-path: polygon(0 52.5%,20% 52.5%,20% 0,80% 0,80% 52.5%,100% 52.5%,100% 91.2%,94.2% 91.2%,94.2% 98%,86.3% 98%,86.3% 91.2%,13.6% 91.2%,13.6% 98%,5.8% 98%,5.8% 91.2%,0 91.2%);
 }
+
+/* Upright cases have a rounded hinge and a clear sleeve over the insert. */
+.v8 .gm-cases button:is(:nth-child(-n+5), :nth-child(9), :nth-child(n+12)) {
+  --yaw: -7deg;
+
+  &:nth-child(even) { --yaw: -7deg; }
+  &:is(:nth-child(9), :nth-child(14), :nth-child(16)) { --yaw: -11deg; }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 95% -18% -7%;
+    background: radial-gradient(ellipse, #000e 20%, transparent 72%);
+  }
+
+  & .gm-cover {
+    transform: perspective(34cqw) rotateY(var(--yaw));
+    transform-origin: center bottom;
+    border: 0;
+    border-radius: .23cqw .12cqw .12cqw .23cqw;
+    box-shadow: .5cqw .1cqw .65cqw #000b, .17cqw 0 #100f0f;
+  }
+
+  & .gm-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
+    width: 12%;
+    background: linear-gradient(90deg, #141414, #686868 23%, #343434 48%, #0a0a0a 86%, #ffffff50);
+  }
+
+  & .gm-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 12%;
+    background: linear-gradient(120deg, #fff3, transparent 38%, #fff1 40%, transparent 66%);
+    box-shadow: inset 0 .12cqw #ffffff85, inset 0 .5cqw #252525,
+      inset 0 -.25cqw #151515, inset -.16cqw 0 #181818, inset .13cqw 0 #fff4;
+  }
+
+  & .gm-cover b {
+    left: 12%;
+    padding: 26% 3% 10%;
+    font-size: .99cqw;
+    text-shadow: 0 1px 2px black;
+    background: linear-gradient(transparent, #080808e6 68%);
+  }
+}
