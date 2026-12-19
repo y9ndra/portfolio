@@ -164,10 +164,10 @@ export default function Bookshelf({
             key={theme}
             data-theme={theme.toLowerCase()}
           >
-            <div className="rack-heading">
+            {mode !== "Site" && <div className="rack-heading">
               <h2>My anime collection</h2>
               <small>{books.length} titles</small>
-            </div>
+            </div>}
             <div className="rack" data-base={base}>
               <span className="rack-foot" aria-hidden="true" />
               <Image
@@ -233,10 +233,10 @@ export default function Bookshelf({
                 </div>
               ))}
             </div>
-            <footer>
+            {mode !== "Site" && <footer>
               <span>{series.length} series · {films.length} films</span>
-              <span>{theme === "Site" ? "Select a book" : theme + " edition"}</span>
-            </footer>
+              <span>{theme} edition</span>
+            </footer>}
           </article>
         ))}
       </div>
