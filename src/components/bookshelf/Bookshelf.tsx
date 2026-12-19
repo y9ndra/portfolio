@@ -1,7 +1,7 @@
 "use client";
 
 
-import { books, films, series } from "@/data/animeCollection";
+import { books, films } from "@/data/animeCollection";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import {
@@ -14,16 +14,16 @@ import {
 } from "lucide-react";
 
 
-import Art from "./Art";
+import Poster from "./Poster";
 import walnut from "./tall.webp";
 import "./rack.css";
+import "./poster.css";
 
 // Pixel boundaries of each jacket in the shared artwork.
 const edges = [0, 58, 118, 173, 231, 290, 362, 427, 484, 542, 601, 663, 722, 789, 852, 912, 968, 1028, 1092, 1155, 1226, 1289, 1346, 1401, 1461, 1526, 1588, 1647, 1706, 1761, 1819, 1878];
 const sheetWidth = edges[edges.length - 1];
 const sheetHeight = 294;
 
-const format = (id: number) => id < series.length ? "Series" : "Film";
 // Negative offsets anchor the group to the right wall or divider.
 const shelves = [
   [
@@ -56,31 +56,16 @@ const rows = shelves.map((groups) =>
   })),
 );
 const num = (id: number) => String(id + 1).padStart(2, "0");
-function Cover({ id }: { id: number }) {
-  return (
-    <div
-      className="rack-cover"
-      style={{ filter: `hue-rotate(${Math.floor(id / 9) * 53}deg)` }}
-    >
-      <Art id={id % 9} />
-      <small>{format(id)} · {num(id)}</small>
-      <strong>{books[id][0]}</strong>
-    </div>
-  );
-}
-function Info({ id }: { id: number }) {
-  return (
-    <div className="rack-info">
-      {format(id)} · {books[id][1]}
-    </div>
-  );
+function renderPoster(id: number, enlarged: boolean) {
+  return <Poster key={id} id={id} enlarged={enlarged} />;
 }
 
 export default function Bookshelf({
   mode = "Site",
   base = 2,
   selected = -1,
-}: { mode?: string; base?: number; selected?: number }) {
+  renderCard = renderPoster,
+}: { mode?: string; base?: number; selected?: number; renderCard?: (id: number, enlarged: boolean) => React.ReactNode }) {
   const [preview, show] = useState<{
     id: number;
     x: number;
@@ -101,25 +86,15 @@ export default function Bookshelf({
     const target = close
       ? book.closest("article")?.querySelector(`[data-book="${id}"]`)
       : book;
-    const source = (target ?? book).getBoundingClientRect();
+    const peek = !close && modal.parentElement?.querySelector(".rack-peek");
+    const source = (peek || target || book).getBoundingClientRect();
     const box = card.getBoundingClientRect();
     const x = source.left + source.width / 2 - box.left - box.width / 2;
     const y = source.top + source.height / 2 - box.top - box.height / 2;
     const animation = card.animate(
       [
-        {
-          transform: `translate(${x}px,${y}px) perspective(850px) rotateY(-72deg) scale(.17)`,
-          opacity: 0,
-        },
-        {
-          transform: `translate(${x * 0.52}px,${y * 0.52 - 24}px) perspective(850px) rotateY(-32deg) scale(.58)`,
-          opacity: 1,
-          offset: 0.42,
-        },
-        {
-          transform: "translate(0,0) perspective(850px) rotateY(0deg) scale(1)",
-          opacity: 1,
-        },
+        { transform: `translate(${x}px, ${y}px) scale(${Math.min(1, source.width / box.width)})`, opacity: peek ? 1 : 0 },
+        { transform: "none", opacity: 1 },
       ],
       {
         duration: matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -141,7 +116,7 @@ export default function Bookshelf({
     dialog.current!.showModal();
     animateCard();
   }
-  function peek(id: number, theme: string, button: HTMLElement) {
+  function peek(id: number, theme: string, button: HTMLButtonElement) {
     if (dialog.current?.open) return;
     const b = button.getBoundingClientRect();
     const x = b.right + 225 < innerWidth ? b.right + 14 : b.left - 222;
@@ -154,6 +129,7 @@ export default function Bookshelf({
   }
   return (
     <div
+      className="poster-lab"
       onWheel={() => show(null)}
       onTouchStart={() => show(null)}
     >
@@ -248,8 +224,7 @@ export default function Bookshelf({
           data-theme={preview.theme.toLowerCase()}
           style={{ left: preview.x, top: preview.y }}
         >
-          <Cover id={preview.id} />
-          <Info id={preview.id} />
+          {renderCard(preview.id, false)}
         </aside>
       )}
       <dialog
@@ -287,17 +262,7 @@ export default function Bookshelf({
               <X size={19} />
             </button>
           </header>
-          <div className="rack-detail" key={id} aria-live="polite">
-            <Cover id={id} />
-            <div>
-              <small>
-                Personal collection
-              </small>
-              <h2>{books[id][0]}</h2>
-              <Info id={id} />
-
-            </div>
-          </div>
+          {renderCard(id, true)}
           <footer>
             <button onClick={() => shift(-1)}>
               <ChevronLeft size={16} /> Previous
