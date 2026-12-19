@@ -181,7 +181,7 @@
 }
 
 .rack-spine:is(:hover, :focus-visible) {
-  transform: translateY(-2cqw) scale(1.06);
+  transform: translateY(-1.35cqw);
   z-index: 4;
   box-shadow: 0 1.7cqw 2cqw #0009;
 }
