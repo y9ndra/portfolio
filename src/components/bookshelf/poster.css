@@ -1,0 +1,125 @@
+.poster-lab .rack-peek {
+  pointer-events: none;
+  padding: 5px;
+  width: min(198px, 65dvh);
+}
+.poster-front,
+.poster-back {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2/3;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-2);
+  backface-visibility: hidden;
+}
+.poster-front img {
+  object-fit: cover;
+  object-position: center top;
+}
+.poster-front strong {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 26% 6% 8%;
+  text-align: center;
+  font: 600 21px/1.1 var(--font-serif);
+  color: white;
+  background: linear-gradient(transparent, #000c 65%, #000e);
+  text-shadow: 0 1px 3px #0009;
+}
+.poster-lab .rack-modal {
+  width: min(400px, 92vw, calc(60dvh - 64px));
+  min-width: min(270px, 92vw);
+}
+.poster-lab .rack-modal section {
+  padding: 12px;
+}
+.poster-lab .rack-modal .poster-flip {
+  display: block;
+  background: transparent;
+  width: 100%;
+  padding: 0;
+  margin-top: 8px;
+  perspective: 1200px;
+  container-type: inline-size;
+}
+.poster-rotor {
+  display: block;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 0.72, 0.21, 1);
+}
+.poster-flip[aria-pressed="true"] .poster-rotor {
+  transform: rotateY(180deg);
+}
+.poster-flip strong {
+  font: 600 9cqw/1.12 var(--font-serif);
+  letter-spacing: -0.04em;
+}
+.poster-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8%;
+  text-align: left;
+  border: 1px solid var(--border);
+  color: var(--t2);
+  font-size: 4cqw;
+}
+.poster-back strong {
+  margin: 6cqw 0 2cqw;
+  color: var(--t1);
+}
+.poster-facts {
+  margin-top: 9cqw;
+}
+.poster-facts > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 4cqw;
+  padding: 3cqw 0;
+  border-top: 1px solid var(--border);
+}
+.poster-facts b {
+  color: var(--t1);
+  text-align: right;
+}
+.poster-hint {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+  padding: 12px;
+  font-size: 13px;
+}
+.poster-lab .rack-modal footer {
+  padding-top: 6px;
+}
+.poster-lab [data-theme="dark"] {
+  --bg-2: #1c1c1c;
+}
+.poster-lab [data-theme="light"] {
+  --bg: #fafafa;
+  --bg-2: #f1f1ef;
+  --t1: #181818;
+  --t2: #606060;
+  --border: #ddd;
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster-rotor {
+    transition: none;
+  }
+}
+
+.poster-back strong { text-align: center; }
+.poster-back > [lang="ja"] {
+  text-align: center;
+  font-size: 3.65cqw;
+  letter-spacing: .08em;
+  line-height: 1.5;
+  color: var(--t2);
+}
