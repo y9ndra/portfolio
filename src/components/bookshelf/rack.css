@@ -499,7 +499,14 @@ body:has(main.rack-lab) nav[aria-label="Main Navigation"] {
   transform-origin: bottom right;
   rotate: 22deg;
 }
-.row-3 .upright:first-child button:is(:hover, :focus-visible) {
+/* Slide tilted volumes into free space along their local horizontal axis. */
+:is(.row-0, .row-2, .row-4) .upright button:last-child:is(:hover, :focus-visible) {
+  transform: translateX(1.35cqw);
+}
+.row-3 .stack .rack-spine:is(:hover, :focus-visible) {
+  transform: translateX(1.2cqw);
+}
+:is(.row-1, .row-3) .upright button:first-child:is(:hover, :focus-visible) {
   transform: translateX(-1.35cqw);
 }
 .row-1 .upright button:first-child,
