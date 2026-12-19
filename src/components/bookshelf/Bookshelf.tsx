@@ -1,6 +1,7 @@
 "use client";
 
 
+import { books, films, series } from "@/data/animeCollection";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import {
@@ -22,42 +23,6 @@ const edges = [0, 58, 118, 173, 231, 290, 362, 427, 484, 542, 601, 663, 722, 789
 const sheetWidth = edges[edges.length - 1];
 const sheetHeight = 294;
 
-const series = [
-  ["One Piece", "Adventure"],
-  ["Attack on Titan", "Drama"],
-  ["Death Note", "Thriller"],
-  ["Naruto", "Action"],
-  ["Bleach", "Action"],
-  ["Naruto Shippuden", "Action"],
-  ["Demon Slayer", "Fantasy"],
-  ["Hunter × Hunter", "Adventure"],
-  ["Jujutsu Kaisen", "Action"],
-  ["Chainsaw Man", "Action"],
-  ["Solo Leveling", "Fantasy"],
-  ["Dr. Stone", "Sci-fi"],
-  ["One Punch Man", "Comedy"],
-  ["Kaiju No. 8", "Sci-fi"],
-  ["Steins;Gate", "Sci-fi"],
-  ["Erased", "Mystery"],
-  ["The Promised Neverland", "Thriller"],
-  ["Classroom of the Elite", "Drama"],
-  ["Tokyo Revengers", "Action"],
-  ["Vinland Saga", "Historical"],
-  ["Haikyu!!", "Sports"],
-  ["Blue Lock", "Sports"],
-  ["Blue Box", "Romance"],
-  ["Spy × Family", "Comedy"],
-  ["The Dangers in My Heart", "Romance"],
-  ["The Misfit of Demon King Academy", "Fantasy"],
-];
-const films = [
-  ["Your Name", "Romance"],
-  ["Suzume", "Adventure"],
-  ["Weathering with You", "Fantasy"],
-  ["A Silent Voice", "Drama"],
-  ["I Want to Eat Your Pancreas", "Drama"],
-];
-const books = [...series, ...films];
 const format = (id: number) => id < series.length ? "Series" : "Film";
 // Negative offsets anchor the group to the right wall or divider.
 const shelves = [
