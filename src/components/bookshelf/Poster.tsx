@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Rotate3d } from "lucide-react";
-import { books, series } from "@/data/animeCollection";
+import { books } from "@/data/animeCollection";
 import posters from "./posters.json";
 import previews from "./previews.webp";
 import { edges, sheetHeight, sheetWidth } from "./spines";
@@ -29,7 +29,7 @@ export default function Poster({
   const [back, flip] = useState(false);
   const [fallback, retry] = useState(false);
   const entry = posters[id];
-  const [name, words] = books[id];
+  const [name, words, story] = books[id];
   const front = (
     <span
       className="poster-front"
@@ -56,11 +56,7 @@ export default function Poster({
   if (!enlarged) return front;
   const width = edges[id + 1] - edges[id];
   const [height, dx, dy] = emblems[id];
-  const facts = [
-    ["Format", id < series.length ? "TV series" : "Film"],
-    ["Released", entry.year],
-    ["Studio", entry.studio],
-  ];
+
   return (
     <button type="button" className="poster-flip" aria-pressed={back} onClick={() => flip(!back)}>
       <span className="poster-rotor">
@@ -83,13 +79,11 @@ export default function Poster({
             <small>#{String(id + 1).padStart(2, "0")}</small>
           </span>
           <span lang="ja">{entry.japanese}</span>
-          <span className="poster-facts">
-            {facts.map(([key, value]) => (
-              <span key={key}>
-                {key}
-                <b>{value}</b>
-              </span>
-            ))}
+          <span className="poster-notes">
+            <span>
+              <small>The story</small>
+              {story}
+            </span>
           </span>
           <span className="poster-words">{words}</span>
         </span>
