@@ -70,19 +70,52 @@
   color: var(--t2);
   font-size: 4cqw;
 }
-.poster-back strong {
-  margin: 6cqw 0 2cqw;
+.poster-emblem {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 94%;
+  background: url("./spines.webp") no-repeat;
+  mask-image: radial-gradient(ellipse, black 55%, transparent 74%);
+  mix-blend-mode: difference;
+  opacity: .09;
+  pointer-events: none;
+}
+.poster-emblem[data-crest="wings"] {
+  top: 10cqw;
+}
+.poster-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 3cqw;
+  align-items: baseline;
+}
+.poster-heading strong {
+  font-size: 7.6cqw;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--t1);
+}
+.poster-heading small {
+  font: 500 4cqw var(--font-mono, monospace);
+}
+.poster-words {
+  text-align: center;
+  font: italic 500 5cqw/1.4 var(--font-serif);
+  text-wrap: balance;
   color: var(--t1);
 }
 .poster-facts {
-  margin-top: 9cqw;
+  margin: 9cqw 0;
+  padding: 4cqw 0;
+  border-block: 1px solid var(--border);
 }
 .poster-facts > span {
   display: flex;
   justify-content: space-between;
   gap: 4cqw;
   padding: 3cqw 0;
-  border-top: 1px solid var(--border);
 }
 .poster-facts b {
   color: var(--t1);
@@ -115,9 +148,8 @@
   }
 }
 
-.poster-back strong { text-align: center; }
 .poster-back > [lang="ja"] {
-  text-align: center;
+  margin-top: 2cqw;
   font-size: 3.65cqw;
   letter-spacing: .08em;
   line-height: 1.5;

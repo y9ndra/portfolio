@@ -3,7 +3,7 @@
 
 import { books, films, series } from "@/data/animeCollection";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
 
   ChevronLeft,
@@ -21,10 +21,7 @@ import walnut from "./tall.webp";
 import "./rack.css";
 import "./poster.css";
 
-// Pixel boundaries of each jacket in the shared artwork.
-const edges = [0, 58, 118, 173, 231, 290, 362, 427, 484, 542, 601, 663, 722, 789, 852, 912, 968, 1028, 1092, 1155, 1226, 1289, 1346, 1401, 1461, 1526, 1588, 1647, 1706, 1761, 1819, 1878];
-const sheetWidth = edges[edges.length - 1];
-const sheetHeight = 294;
+import { edges, sheetWidth, sheetHeight } from "./spines";
 
 // Negative offsets anchor the group to the right wall or divider.
 const shelves = [
@@ -71,8 +68,7 @@ export default function Bookshelf({
   if (renderCard === renderPoster) preload(previews.src, { as: "image" });
   const [preview, show] = useState<{
     id: number;
-    x: number;
-    y: number;
+    button: HTMLButtonElement;
     theme: string;
   } | null>(null);
   const [id, select] = useState(0);
@@ -121,15 +117,50 @@ export default function Bookshelf({
   }
   function peek(id: number, theme: string, button: HTMLButtonElement) {
     if (dialog.current?.open) return;
-    const b = button.getBoundingClientRect();
-    const x = b.right + 225 < innerWidth ? b.right + 14 : b.left - 222;
-    show({
-      id,
-      theme,
-      x: Math.max(6, Math.min(innerWidth - 216, x)),
-      y: Math.max(6, Math.min(innerHeight - 302, b.top + b.height / 2 - 143)),
-    });
+    show({ id, theme, button });
   }
+  const previewRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const card = previewRef.current;
+    if (!preview || !card) return;
+    const { button } = preview;
+    const page = button.closest(".collection-page");
+    const footer = page?.querySelector(".footer-wrap");
+    const nav = document.querySelector(".navbar-radial");
+    function position() {
+      if (!card) return;
+      const gap = 12;
+      const book = button.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      let left = gap;
+      let bottom = window.innerHeight - gap;
+      for (const element of [footer, nav]) {
+        const rect = element?.getBoundingClientRect();
+        if (!rect?.height || rect.top >= window.innerHeight) continue;
+        // In landscape the controls sit beside the rack.
+        if (rect.right <= width / 2 && book.left > rect.right) {
+          left = Math.max(left, rect.right + gap);
+        } else {
+          bottom = Math.min(bottom, rect.top - gap);
+        }
+      }
+      // The 2:3 poster has 6px of padding and border on each side.
+      card.style.maxWidth = Math.min(width - left - gap, (bottom - gap - 12) * 2 / 3 + 12) + "px";
+      const w = card.offsetWidth;
+      const h = card.offsetHeight;
+      const right = width - gap - w;
+      const x = book.right + gap <= right ? book.right + gap : book.left - gap - w;
+      card.style.left = Math.max(left, Math.min(right, x)) + "px";
+      card.style.top = Math.max(gap, Math.min(bottom - h, book.top + (book.height - h) / 2)) + "px";
+    }
+    position();
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position);
+    };
+  }, [preview]);
   return (
     <div
       className="poster-lab"
@@ -225,7 +256,7 @@ export default function Bookshelf({
           aria-hidden="true"
           className="rack-theme rack-peek"
           data-theme={preview.theme.toLowerCase()}
-          style={{ left: preview.x, top: preview.y }}
+          ref={previewRef}
         >
           {renderCard(preview.id, false)}
         </aside>
