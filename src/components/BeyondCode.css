@@ -22,22 +22,24 @@
   position: absolute;
   bottom: 0;
   left: 11%;
-  height: 20cqw;
+  height: 22cqw;
   display: flex;
   transform: skewX(9deg);
   transform-origin: bottom left;
 }
 .shelf-volume {
-  width: 4cqw;
+  flex: none;
   height: 100%;
   position: relative;
   box-shadow: 0 2px 4px var(--shade);
 }
-.shelf-volume img {
+.shelf-jacket {
+  display: block;
+  background: url("./home-spines.webp") no-repeat;
   width: 100%;
   height: 100%;
   border-radius: .55cqw;
-  box-shadow: 0 0 0 .1cqw var(--rim);
+  box-shadow: inset .35cqw 0 .35cqw -.2cqw #0006, inset -.35cqw 0 .35cqw -.2cqw #0006, 0 0 0 .1cqw var(--rim);
 }
 .shelf-bookend {
   position: absolute;
@@ -93,7 +95,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .shelf-volume img, .shelf-controller img {
+  .shelf-jacket, .shelf-controller img {
     transition: transform .38s cubic-bezier(.2,.85,.25,1.35);
   }
   .shelf-handheld img {
@@ -103,9 +105,9 @@
   .shelf-volume { --lift: translateY(-2cqw); }
   .shelf-controller { --lift: translateY(-1.6cqw) rotate(3deg); }
   .shelf-handheld { --lift: translateY(-1.2cqw) rotate(-2deg); }
-  .shelf-objects a:focus-visible img { transform: var(--lift); }
+  .shelf-objects a:focus-visible :is(img, .shelf-jacket) { transform: var(--lift); }
   @media (hover: hover) {
-    .shelf-objects a:hover img { transform: var(--lift); }
+    .shelf-objects a:hover :is(img, .shelf-jacket) { transform: var(--lift); }
   }
 }
 
