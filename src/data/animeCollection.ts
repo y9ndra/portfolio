@@ -156,6 +156,14 @@ export const series = [
     "Anos Voldigoad",
   ],
 ] as const;
+export const tomodachi = [
+  [
+    "Tomodachi Game", "Trust · Debt · Betrayal",
+    "Five friends must decide how much their friendship is worth in a game of debt and deception.",
+    "Friends are more important than money!",
+    "Yuichi Katagiri",
+  ],
+] as const;
 export const films = [
   [
     "Your Name", "Fate · Distance · Connection",
