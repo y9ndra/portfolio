@@ -4,6 +4,20 @@ import { Rotate3d } from "lucide-react";
 import { books, series } from "@/data/animeCollection";
 import posters from "./posters.json";
 import previews from "./previews.webp";
+import { edges, sheetHeight, sheetWidth } from "./spines";
+
+// Crop the emblem above the lettering on each jacket.
+const paleSpines = new Set([1, 3, 6, 8, 10, 13, 15, 17, 20, 22, 24, 27, 29]);
+// Crop height and visible symbol's offset from the crop centre, in source pixels.
+const emblems = [
+  [38, 2, 1.5], [38, 1.5, 1], [38, 1.5, 1], [38, .5, .5], [38, 2, 1.5],
+  [30, .5, -1], [35, 2, -1], [30, 1, 0], [32, 1, -1], [31, 1.5, 1],
+  [34, 0, -1], [34, 2.5, -1], [35, .5, .5], [38, 3, 1], [37, 2, 1.5],
+  [37, .5, 2.5], [36, .5, .5], [38, 1.5, 1.5], [35, 1.5, 1], [32, 2, .5],
+  [36, 2.5, -.5], [34, 1, .5], [35, 3, -.5], [32, 2, 1], [34, 0, .5],
+  [35, .5, -.5], [38, 4, -.5], [38, 1.5, 2.5], [38, 1.5, 2], [38, 1.5, .5],
+  [38, .5, 2.5],
+];
 
 export default function Poster({
   id,
@@ -15,7 +29,7 @@ export default function Poster({
   const [back, flip] = useState(false);
   const [fallback, retry] = useState(false);
   const entry = posters[id];
-  const [name, genre] = books[id];
+  const [name, words] = books[id];
   const front = (
     <span
       className="poster-front"
@@ -40,24 +54,34 @@ export default function Poster({
     </span>
   );
   if (!enlarged) return front;
+  const width = edges[id + 1] - edges[id];
+  const [height, dx, dy] = emblems[id];
   const facts = [
     ["Format", id < series.length ? "TV series" : "Film"],
-    ["Genre", genre],
     ["Released", entry.year],
     ["Studio", entry.studio],
   ];
   return (
-    <button
-      type="button"
-      className="poster-flip"
-      aria-pressed={back}
-      onClick={() => flip(!back)}
-    >
+    <button type="button" className="poster-flip" aria-pressed={back} onClick={() => flip(!back)}>
       <span className="poster-rotor">
         {front}
         <span className="poster-back" aria-hidden={!back}>
-          <small>Collection / {String(id + 1).padStart(2, "0")}</small>
-          <strong>{name}</strong>
+          <span
+            aria-hidden="true"
+            className="poster-emblem"
+            data-crest={id === 1 ? "wings" : undefined}
+            style={{
+              aspectRatio: width / height,
+              translate: `${-100 * dx / width}% ${-100 * dy / height}%`,
+              backgroundSize: `${100 * sheetWidth / width}% ${100 * sheetHeight / height}%`,
+              backgroundPositionX: `${100 * edges[id] / (sheetWidth - width)}%`,
+              filter: paleSpines.has(id) ? "invert(1)" : undefined,
+            }}
+          />
+          <span className="poster-heading">
+            <strong>{name}</strong>
+            <small>#{String(id + 1).padStart(2, "0")}</small>
+          </span>
           <span lang="ja">{entry.japanese}</span>
           <span className="poster-facts">
             {facts.map(([key, value]) => (
@@ -67,11 +91,12 @@ export default function Poster({
               </span>
             ))}
           </span>
+          <span className="poster-words">{words}</span>
         </span>
       </span>
       <span className="poster-hint">
         <Rotate3d size={16} />
-        {back ? "Show poster" : "Flip for details"}
+        {back ? "Flip back" : "Flip for details"}
       </span>
     </button>
   );
