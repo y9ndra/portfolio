@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { edges, sheetHeight } from "./bookshelf/spines";
 import { manga } from "@/data/anime";
 import Image from "next/image";
 import "./BeyondCode.css";
@@ -16,11 +17,22 @@ export default function BeyondCode() {
           <div className="shelf-objects">
             <div className="shelf-manga">
               <span className="shelf-bookend" aria-hidden="true" />
-              {manga.map(([slug, title]) => (
-                <Link className="shelf-volume" key={slug} href={`/beyond-code?tab=anime&title=${slug}`} aria-label={`View ${title} in Anime`}>
-                  <Image src={`/assets/shelf/${slug}.webp`} alt={title} width={55} height={245} unoptimized draggable={false}/>
-                </Link>
-              ))}
+              {manga.map(([slug, title], index) => {
+                const width = edges[index + 1] - edges[index];
+                const sheetWidth = edges[manga.length];
+                return (
+                  <Link className="shelf-volume" key={slug} href={`/beyond-code?tab=anime&title=${slug}`} aria-label={`View ${title} in Anime`} style={{ aspectRatio: width / sheetHeight }}>
+                    <span
+                      className="shelf-jacket"
+                      aria-hidden="true"
+                      style={{
+                        backgroundSize: (100 * sheetWidth / width) + "% 100%",
+                        backgroundPositionX: (100 * edges[index] / (sheetWidth - width)) + "%",
+                      }}
+                    />
+                  </Link>
+                );
+              })}
             </div>
             <Link className="shelf-handheld" href="/beyond-code?tab=games" aria-label="View games">
               <Image src="/assets/shelf/sekiro.webp" alt="Handheld displaying Wolf overlooking Ashina Castle in Sekiro" width={780} height={391} unoptimized draggable={false}/>
