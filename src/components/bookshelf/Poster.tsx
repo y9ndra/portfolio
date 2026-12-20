@@ -120,39 +120,41 @@ export default function Poster({
 
   return (
     <button type="button" className="poster-flip" aria-pressed={back} onClick={() => flip(!back)}>
-      <span className="poster-rotor">
-        {front}
-        <span className="poster-back" aria-hidden={!back}>
-          <span
-            aria-hidden="true"
-            className="poster-emblem"
-            data-crest={id === 1 ? "wings" : undefined}
-            style={{
-              aspectRatio: width / height,
-              translate: `${-100 * dx / width}% ${-100 * dy / height}%`,
-              backgroundSize: `${100 * sheetWidth / width}% ${100 * sheetHeight / height}%`,
-              backgroundPositionX: `${100 * edges[id] / (sheetWidth - width)}%`,
-              filter: paleSpines.has(id) ? "invert(1)" : undefined,
-            }}
-          />
-          <span className="poster-heading">
-            <strong style={{ fontSize: name.length > 20 ? "7.6cqw" : name.length > 11 ? "9cqw" : undefined }}>{name}</strong>
-            <small>#{String(id + 1).padStart(2, "0")}</small>
-          </span>
-          <span lang="ja">{entry.japanese}</span>
-          <span className="poster-notes">
-            <span>
-              <small>The story</small>
-              {story}
+      <span className="poster-slide">
+        <span className="poster-rotor">
+          {front}
+          <span className="poster-back" aria-hidden={!back}>
+            <span
+              aria-hidden="true"
+              className="poster-emblem"
+              data-crest={id === 1 ? "wings" : undefined}
+              style={{
+                aspectRatio: width / height,
+                translate: `${-100 * dx / width}% ${-100 * dy / height}%`,
+                backgroundSize: `${100 * sheetWidth / width}% ${100 * sheetHeight / height}%`,
+                backgroundPositionX: `${100 * edges[id] / (sheetWidth - width)}%`,
+                filter: paleSpines.has(id) ? "invert(1)" : undefined,
+              }}
+            />
+            <span className="poster-heading">
+              <strong style={{ fontSize: name.length > 20 ? "7.6cqw" : name.length > 11 ? "9cqw" : undefined }}>{name}</strong>
+              <small>#{String(id + 1).padStart(2, "0")}</small>
             </span>
-            <span>
-              <span className="poster-divider" aria-hidden="true">{dividers[name]}</span>
-              <small>Favourite line</small>
-              <em style={{ fontSize: `${quoteSizes[id]}cqw` }}>“{quote}”</em>
-              <cite>{speaker}</cite>
+            <span lang="ja">{entry.japanese}</span>
+            <span className="poster-notes">
+              <span>
+                <small>The story</small>
+                {story}
+              </span>
+              <span>
+                <span className="poster-divider" aria-hidden="true">{dividers[name]}</span>
+                <small>Favourite line</small>
+                <em style={{ fontSize: `${quoteSizes[id]}cqw` }}>“{quote}”</em>
+                <cite>{speaker}</cite>
+              </span>
             </span>
+            <span className="poster-words">{words}</span>
           </span>
-          <span className="poster-words">{words}</span>
         </span>
       </span>
       <span className="poster-hint">
