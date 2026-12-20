@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import {
-  Anchor, Binoculars, BookHeart, ChessKnight, Clock3, CloudSunRain, Crown,
+  Anchor, Binoculars, BookHeart, ChessKnight, Clock3, CloudSunRain, Coins, Crown,
   Dog, DoorOpen, Ear, Eye, Feather, FishingRod, Flame, FlaskConical, HandFist,
   Heart, KeyRound, Leaf, Motorbike, NotebookPen, Rewind, Rotate3d, Ship, Skull,
   Sword, Swords, Volleyball, Wind,
@@ -47,6 +47,7 @@ const dividers = {
   "Spy × Family": <Binoculars />,
   "The Dangers in My Heart": <Heart />,
   "The Misfit of Demon King Academy": <Crown />,
+  "Tomodachi Game": <Coins />,
   "Your Name": (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round">
       <circle cx="7" cy="17" r="4" />
@@ -60,7 +61,7 @@ const dividers = {
 } satisfies Record<(typeof books)[number][0], React.ReactElement>;
 
 // Crop the emblem above the lettering on each jacket.
-const paleSpines = new Set([1, 3, 6, 8, 10, 13, 15, 17, 20, 22, 24, 27, 29]);
+const paleSpines = new Set([1, 3, 6, 8, 10, 13, 15, 17, 20, 22, 24, 28, 30]);
 // Crop height and visible symbol's offset from the crop centre, in source pixels.
 const emblems = [
   [38, 2, 1.5], [38, 1.5, 1], [38, 1.5, 1], [38, .5, .5], [38, 2, 1.5],
@@ -68,7 +69,7 @@ const emblems = [
   [34, 0, -1], [34, 2.5, -1], [35, .5, .5], [38, 3, 1], [37, 2, 1.5],
   [37, .5, 2.5], [36, .5, .5], [38, 1.5, 1.5], [35, 1.5, 1], [32, 2, .5],
   [36, 2.5, -.5], [34, 1, .5], [35, 3, -.5], [32, 2, 1], [34, 0, .5],
-  [35, .5, -.5], [38, 4, -.5], [38, 1.5, 2.5], [38, 1.5, 2], [38, 1.5, .5],
+  [35, .5, -.5], [30, 0, 1], [38, 4, -.5], [38, 1.5, 2.5], [38, 1.5, 2], [38, 1.5, .5],
   [38, .5, 2.5],
 ];
 
@@ -76,7 +77,7 @@ const emblems = [
 const quoteSizes = [
   6.5, 5.8, 8.7, 7, 6.9, 6.2, 7.2, 7.8, 8.4, 7.5,
   9.6, 8.2, 7, 9, 9.6, 6.1, 6.9, 9.2, 6.2, 9.2,
-  8.6, 6, 9.1, 8.7, 6.3, 5.7, 5.5, 9.6, 6.4, 9.2, 6.9,
+  8.6, 6, 9.1, 8.7, 6.3, 5.7, 7.6, 5.5, 9.6, 6.4, 9.2, 6.9,
 ];
 
 export default function Poster({

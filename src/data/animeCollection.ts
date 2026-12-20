@@ -155,8 +155,6 @@ export const series = [
     "Did you really think that killing me would be enough to make me die?",
     "Anos Voldigoad",
   ],
-] as const;
-export const tomodachi = [
   [
     "Tomodachi Game", "Trust · Debt · Betrayal",
     "Five friends must decide how much their friendship is worth in a game of debt and deception.",
