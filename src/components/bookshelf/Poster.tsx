@@ -1,10 +1,63 @@
 import Image from "next/image";
 import { useState } from "react";
-import { Rotate3d } from "lucide-react";
+import {
+  Anchor, Binoculars, BookHeart, ChessKnight, Clock3, CloudSunRain, Crown,
+  Dog, DoorOpen, Ear, Eye, Feather, FishingRod, Flame, FlaskConical, HandFist,
+  Heart, KeyRound, Leaf, Motorbike, NotebookPen, Rewind, Rotate3d, Ship, Skull,
+  Sword, Swords, Volleyball, Wind,
+} from "lucide-react";
 import { books } from "@/data/animeCollection";
 import posters from "./posters.json";
 import previews from "./previews.webp";
 import { edges, sheetHeight, sheetWidth } from "./spines";
+
+const dividers = {
+  "One Piece": <Anchor />,
+  "Attack on Titan": <Feather />,
+  "Death Note": <NotebookPen />,
+  Naruto: <Leaf />,
+  Bleach: <Sword />,
+  "Naruto Shippuden": <Wind />,
+  "Demon Slayer": <Flame />,
+  "Hunter × Hunter": <FishingRod />,
+  "Jujutsu Kaisen": <Eye />,
+  "Chainsaw Man": <Dog />,
+  "Solo Leveling": <Swords />,
+  "Dr. Stone": <FlaskConical />,
+  "One Punch Man": <HandFist />,
+  "Kaiju No. 8": <Skull />,
+  "Steins;Gate": <Clock3 />,
+  Erased: <Rewind />,
+  "The Promised Neverland": <KeyRound />,
+  "Classroom of the Elite": <ChessKnight />,
+  "Tokyo Revengers": <Motorbike />,
+  "Vinland Saga": <Ship />,
+  "Haikyu!!": <Volleyball />,
+  "Blue Lock": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <path d="m12 7 5 4-2 5H9l-2-5zM12 7V2M17 11l4.5-2M15 16l3 4M9 16l-3 4M7 11 2.5 9" />
+    </svg>
+  ),
+  "Blue Box": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinejoin="round">
+      <path d="M4 14 12 2l10 10-12 8a4.25 4.25 0 0 1-6-6ZM4 14l6 6M6 11l7 7M8 13l7-8M11 16l8-7" />
+    </svg>
+  ),
+  "Spy × Family": <Binoculars />,
+  "The Dangers in My Heart": <Heart />,
+  "The Misfit of Demon King Academy": <Crown />,
+  "Your Name": (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round">
+      <circle cx="7" cy="17" r="4" />
+      <path d="M5 10l5-5m-1 7 9-9m-6 12 9-9m-7 13 5-5" />
+    </svg>
+  ),
+  Suzume: <DoorOpen />,
+  "Weathering with You": <CloudSunRain />,
+  "A Silent Voice": <Ear />,
+  "I Want to Eat Your Pancreas": <BookHeart />,
+} satisfies Record<(typeof books)[number][0], React.ReactElement>;
 
 // Crop the emblem above the lettering on each jacket.
 const paleSpines = new Set([1, 3, 6, 8, 10, 13, 15, 17, 20, 22, 24, 27, 29]);
@@ -85,7 +138,7 @@ export default function Poster({
               {story}
             </span>
             <span>
-              <span className="poster-divider" aria-hidden="true"></span>
+              <span className="poster-divider" aria-hidden="true">{dividers[name]}</span>
               <small>Favourite line</small>
               <em>“{quote}”</em>
               <cite>{speaker}</cite>
