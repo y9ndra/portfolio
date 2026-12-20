@@ -5,6 +5,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://yugendhra.me";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
+  alternates: { canonical: "/projects" },
   title: "Projects — Yugendhra E",
   description:
     "A complete catalog of distributed systems, backend infrastructure, developer tools, and full-stack applications built by Yugendhra E.",

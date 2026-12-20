@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = `Pull requests Yugendhra E has raised to ${meta.name}.`;
   return {
     metadataBase: new URL(BASE_URL),
+    alternates: { canonical: "/open-source/" + meta.org },
     title,
     description,
     openGraph: { siteName: "Yugendhra E", title, description, type: "website" },
