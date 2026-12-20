@@ -87,7 +87,7 @@ export default function Poster({
   enlarged: boolean;
 }) {
   const [back, flip] = useState(false);
-  const [fallback, retry] = useState(false);
+  const [fallback, retry] = useState<number | null>(null);
   const entry = posters[id];
   const [name, words, story, quote, speaker] = books[id];
   const front = (
@@ -102,12 +102,13 @@ export default function Poster({
     >
       {enlarged && (
         <Image
-          src={fallback ? entry.backup : entry.poster}
+          key={id}
+          src={fallback === id ? entry.backup : entry.poster}
           alt=""
           unoptimized
           loading="lazy"
           fill
-          onError={() => retry(true)}
+          onError={() => retry(id)}
         />
       )}
       <strong>{name}</strong>

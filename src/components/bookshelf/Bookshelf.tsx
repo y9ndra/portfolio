@@ -56,7 +56,7 @@ const rows = shelves.map((groups) =>
 );
 const num = (id: number) => String(id + 1).padStart(2, "0");
 function renderPoster(id: number, enlarged: boolean) {
-  return <Poster key={id} id={id} enlarged={enlarged} />;
+  return <Poster id={id} enlarged={enlarged} />;
 }
 
 export default function Bookshelf({
@@ -72,6 +72,7 @@ export default function Bookshelf({
     theme: string;
   } | null>(null);
   const [id, select] = useState(0);
+  const [session, newSession] = useState(0);
   const [tone, setTone] = useState("Light");
   const dialog = useRef<HTMLDialogElement>(null);
   const origin = useRef<HTMLButtonElement | null>(null);
@@ -263,6 +264,7 @@ export default function Bookshelf({
       )}
       <dialog
         ref={dialog}
+        onClose={() => newSession(value => value + 1)}
         className="rack-theme rack-modal"
         aria-label="Anime details"
         data-theme={tone.toLowerCase()}
@@ -283,7 +285,7 @@ export default function Bookshelf({
           if (Math.abs(d) > 45) shift(d < 0 ? 1 : -1);
         }}
       >
-        <section>
+        <section key={session}>
           <header>
             <small>Anime / {num(id)} of {books.length}</small>
             {mode !== "Site" && <button
