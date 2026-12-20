@@ -172,6 +172,7 @@
   letter-spacing: 0;
 }
 .poster-divider { margin-bottom: 3cqw; }
+.poster-divider svg { width: 5cqw; height: 5cqw; stroke-width: 1.5; }
 .poster-notes em {
   white-space: pre-line;
   display: block;
