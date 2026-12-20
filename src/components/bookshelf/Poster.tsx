@@ -72,6 +72,13 @@ const emblems = [
   [38, .5, 2.5],
 ];
 
+// Sizes in card-width units, fitted to the line breaks of each shelf entry.
+const quoteSizes = [
+  6.5, 5.8, 8.7, 7, 6.9, 6.2, 7.2, 7.8, 8.4, 7.5,
+  9.6, 8.2, 7, 9, 9.6, 6.1, 6.9, 9.2, 6.2, 9.2,
+  8.6, 6, 9.1, 8.7, 6.3, 5.7, 5.5, 9.6, 6.4, 9.2, 6.9,
+];
+
 export default function Poster({
   id,
   enlarged,
@@ -128,7 +135,7 @@ export default function Poster({
             }}
           />
           <span className="poster-heading">
-            <strong>{name}</strong>
+            <strong style={{ fontSize: name.length > 20 ? "7.6cqw" : name.length > 11 ? "9cqw" : undefined }}>{name}</strong>
             <small>#{String(id + 1).padStart(2, "0")}</small>
           </span>
           <span lang="ja">{entry.japanese}</span>
@@ -140,7 +147,7 @@ export default function Poster({
             <span>
               <span className="poster-divider" aria-hidden="true">{dividers[name]}</span>
               <small>Favourite line</small>
-              <em>“{quote}”</em>
+              <em style={{ fontSize: `${quoteSizes[id]}cqw` }}>“{quote}”</em>
               <cite>{speaker}</cite>
             </span>
           </span>
