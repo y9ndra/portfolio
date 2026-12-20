@@ -47,11 +47,11 @@ const shelves = [
   ],
 ] as const;
 let nextBook = 0;
-const rows = shelves.map((groups) =>
+const rows = shelves.map((groups, row) =>
   groups.map(([left, orientation, count]) => ({
     left,
     orientation,
-    ids: Array.from({ length: count }, () => nextBook++),
+    ids: Array.from({ length: count }, () => row === 4 ? nextBook++ + 1 : nextBook++),
   })),
 );
 const num = (id: number) => String(id + 1).padStart(2, "0");
