@@ -40,18 +40,18 @@ const shelves = [
   [
     [8, "upright", 1],
     [18.8, "stack", 3],
-    [-5.8, "upright", 3],
+    [-5.8, "upright", 4],
   ],
   [
     [5.7, "upright", films.length],
   ],
 ] as const;
 let nextBook = 0;
-const rows = shelves.map((groups, row) =>
+const rows = shelves.map((groups) =>
   groups.map(([left, orientation, count]) => ({
     left,
     orientation,
-    ids: Array.from({ length: count }, () => row === 4 ? nextBook++ + 1 : nextBook++),
+    ids: Array.from({ length: count }, () => nextBook++),
   })),
 );
 const num = (id: number) => String(id + 1).padStart(2, "0");
