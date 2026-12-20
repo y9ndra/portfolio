@@ -107,22 +107,6 @@
   color: var(--t1);
 }
 
-.poster-facts {
-  margin: 9cqw 0;
-  padding: 4cqw 0;
-  border-block: 1px solid var(--border);
-}
-.poster-facts > span {
-  display: flex;
-  justify-content: space-between;
-  gap: 4cqw;
-  padding: 3cqw 0;
-}
-.poster-facts b {
-  color: var(--t1);
-  text-align: right;
-}
-
 .poster-back {
   padding: 9cqw 7cqw;
   text-align: center;
@@ -153,6 +137,34 @@
   width: 12cqw;
   height: 1px;
   background: var(--border);
+}
+.poster-notes {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  flex: 1;
+  gap: 2cqw;
+  padding-block: 3cqw;
+  color: var(--t1);
+  font: 400 4.55cqw/1.45 var(--font-sans-alt);
+  text-align: left;
+  text-wrap: pretty;
+}
+.poster-notes small,
+.poster-notes cite {
+  display: block;
+  font: 500 max(10px, 3.3cqw)/1.4 var(--font-mono, monospace);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--t2);
+}
+.poster-notes small { margin-bottom: 2cqw; }
+.poster-notes + .poster-words {
+  border-top: 1px solid var(--border);
+  padding-top: 5cqw;
+  font: 500 4cqw/1.4 var(--font-sans-alt);
+  letter-spacing: .025em;
+  color: var(--t2);
 }
 .poster-hint {
   display: flex;
