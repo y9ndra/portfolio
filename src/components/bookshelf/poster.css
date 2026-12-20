@@ -36,19 +36,31 @@
   padding: 12px;
 }
 .poster-lab .rack-modal .poster-flip {
+  position: relative;
+  overflow: clip;
   display: block;
   background: transparent;
   width: 100%;
   padding: 0;
   margin-top: 8px;
-  perspective: 1200px;
   container-type: inline-size;
+}
+/* Fade the outer slide so opacity never flattens the two 3D faces. */
+.poster-slide {
+  display: block;
+  perspective: 1200px;
 }
 .poster-rotor {
   display: block;
   position: relative;
   transform-style: preserve-3d;
   transition: transform 0.65s cubic-bezier(0.22, 0.72, 0.21, 1);
+}
+.poster-slide.poster-outgoing {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  transition: none;
 }
 .poster-flip[aria-pressed="true"] .poster-rotor {
   transform: rotateY(180deg);
