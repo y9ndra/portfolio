@@ -159,6 +159,26 @@
   color: var(--t2);
 }
 .poster-notes small { margin-bottom: 2cqw; }
+.poster-notes cite {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2.5cqw;
+}
+.poster-notes cite::before {
+  content: "~";
+  font-size: 1.15em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.poster-divider { margin-bottom: 3cqw; }
+.poster-notes em {
+  white-space: pre-line;
+  display: block;
+  margin: 0 0 2cqw;
+  font: italic 500 7.6cqw/1.16 var(--font-serif);
+  letter-spacing: -.025em;
+}
 .poster-notes + .poster-words {
   border-top: 1px solid var(--border);
   padding-top: 5cqw;

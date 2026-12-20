@@ -29,7 +29,7 @@ export default function Poster({
   const [back, flip] = useState(false);
   const [fallback, retry] = useState(false);
   const entry = posters[id];
-  const [name, words, story] = books[id];
+  const [name, words, story, quote, speaker] = books[id];
   const front = (
     <span
       className="poster-front"
@@ -83,6 +83,12 @@ export default function Poster({
             <span>
               <small>The story</small>
               {story}
+            </span>
+            <span>
+              <span className="poster-divider" aria-hidden="true"></span>
+              <small>Favourite line</small>
+              <em>“{quote}”</em>
+              <cite>{speaker}</cite>
             </span>
           </span>
           <span className="poster-words">{words}</span>
