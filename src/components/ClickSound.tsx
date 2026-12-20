@@ -8,7 +8,7 @@ export default function ClickSound() {
 
   useEffect(() => {
     // Instantiate Audio on the client-side
-    audioRef.current = new Audio("/assets/sound/clicksoundv2.mp3");
+    audioRef.current = new Audio("/assets/sound/velvet.wav");
     
     const playClick = (event: MouseEvent) => {
       const target = event.target;
