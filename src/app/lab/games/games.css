@@ -671,50 +671,94 @@ body:has(.gm-modal[open]) {
   transform-origin: bottom center;
   aspect-ratio: auto;
 }
-.v8 .gm-cases button:nth-child(n+10) { bottom: 12%; }
-.v8 .gm-cover {
-  border-width: .22cqw;
-  box-shadow: .4cqw .3cqw .6cqw #000b, -.18cqw 0 #666;
-}
-.v8 .gm-cover b {font-size: 1.07cqw}
+.v8 .gm-cases button:is(:nth-child(2), :nth-child(10), :nth-child(11), :nth-child(n+13)) { bottom: 12%; }
 .v8 .gm-cases button[aria-pressed=true] .gm-cover {outline:1px solid #fffd}
 .v8 .gm-cases button:is(:hover,:focus-visible) {
-  transform: translateY(-.65cqw) scale(1.09);
+  transform: var(--pull, translateY(-.72cqw));
   z-index: 3;
 }
-
-/* Leaning cases pivot on the corner touching the shelf. */
-.v8 .gm-cases button:nth-child(1) {left:5%}
-.v8 .gm-cases button:nth-child(2) {left:12.3%}
-.v8 .gm-cases button:nth-child(3) {left:20.6%;rotate:-9deg;transform-origin:bottom left}
-.v8 .gm-cases button:nth-child(4) {left:39%}
-.v8 .gm-cases button:nth-child(5) {left:46.3%}
-.v8 .gm-cases button:nth-child(6) {left:59%}
-.v8 .gm-cases button:nth-child(7) {left:59.6%;bottom:33.25%}
-.v8 .gm-cases button:nth-child(8) {left:58.7%;bottom:37.2%}
-.v8 .gm-cases button:nth-child(9) {left:68.8%}
-
-.v8 .gm-cases button:nth-child(10) {left:6%}
-.v8 .gm-cases button:nth-child(11) {left:6.6%;bottom:15.95%}
-.v8 .gm-cases button:nth-child(12) {left:16.5%}
-.v8 .gm-cases button:nth-child(13) {left:23.8%}
-.v8 .gm-cases button:nth-child(14) {left:70.5%;rotate:9deg;transform-origin:bottom right}
-.v8 .gm-cases button:nth-child(15) {left:78.8%}
-.v8 .gm-cases button:nth-child(16) {left:86.2%}
-
-.v8 .gm-cases button:is(:nth-child(n+6):nth-child(-n+8),:nth-child(10),:nth-child(11)) {
+.v8 [data-case="face"] { --pull: perspective(36cqw) rotateX(-9deg) translateY(-.42cqw); }
+.v8 .gm-cases button[data-case="standing"] { width: 2.05%; }
+.v8 .gm-cases button[data-case="stack"] {
   width: calc(var(--case-length) / 1.5);
-  height: 3.95%;
+  height: 3.075%;
+  --pull: translateX(1.1cqw);
 }
-.v8 .gm-cases button .gm-cover {border-radius:.3cqw}
-.v8 .gm-cases button:is(:nth-child(n+6):nth-child(-n+8),:nth-child(10),:nth-child(11)) .gm-cover b {
-  inset:0;
-  display:grid;
-  place-items:center;
-  padding:0;
-  background:linear-gradient(90deg,#1118,#111e 26%,#111c);
-  font:600 1cqw/1 var(--font-sans-alt);
-  letter-spacing:.02em;
+.v8 .gm-cases button:nth-child(1) {left:39%}
+.v8 .gm-cases button:nth-child(2) {left:63%}
+.v8 .gm-cases button:nth-child(3) {left:7%}
+.v8 .gm-cases button:nth-child(4) {left:9.05%}
+.v8 .gm-cases button:nth-child(5) {left:11.1%}
+.v8 .gm-cases button:nth-child(6) {left:56%}
+.v8 .gm-cases button:nth-child(7) {left:56.5%;bottom:32.375%}
+.v8 .gm-cases button:nth-child(8) {left:55.8%;bottom:35.45%}
+.v8 .gm-cases button:nth-child(9) {left:13.15%}
+.v8 .gm-cases button:nth-child(10) {left:10%}
+.v8 .gm-cases button:nth-child(11) {left:10.4%;bottom:15.075%}
+.v8 .gm-cases button:nth-child(12) {left:16.85%;rotate:-11deg;transform-origin:bottom left}
+.v8 .gm-cases button:nth-child(13) {left:9.8%;bottom:18.15%}
+.v8 .gm-cases button:nth-child(14) {left:82%;rotate:12deg;transform-origin:bottom right}
+.v8 .gm-cases button:nth-child(15) {left:85.8%}
+.v8 .gm-cases button:nth-child(16) {left:87.85%}
+
+.v8 .gm-cover {
+  border: none;
+  border-radius: .25cqw;
+  box-shadow: .26cqw .18cqw .4cqw #000b;
+}
+.v8 .gm-binding {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+  color: #fffaf0;
+  background: linear-gradient(#575652, #171717 17%, #232323 68%, #080808);
+  box-shadow: inset 0 0 0 .09cqw #0009;
+}
+.v8 button:nth-child(even) .gm-binding {
+  color: #151515;
+  background: linear-gradient(#faf8ee, #dfdcd3 70%, #918d88);
+}
+.v8 [data-case="standing"] .gm-binding {
+  width: 8.2cqw;
+  height: 2.05cqw;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%) rotate(-90deg);
+}
+.v8 .gm-binding svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  font: 900 1em Arial, sans-serif;
+  text-transform: uppercase;
+  text-anchor: middle;
+}
+.v8 .gm-detail {
+  position: absolute;
+  inset: 5% 2% 5% auto;
+  width: 20%;
+  overflow: hidden;
+  filter: grayscale(1) contrast(1.2);
+}
+.v8 [data-case="standing"] .gm-detail { rotate: 90deg; }
+.v8 .gm-print {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #fffaf0;
+  font: 800 1em Arial, sans-serif;
+  text-anchor: middle;
+  text-transform: uppercase;
+  background: linear-gradient(transparent 32%, #08080866 58%, #080808f5 96%);
+}
+.v8 .gm-print text { font-weight: 800; }
+.v8 .gm-cases button:is(:nth-child(1),:nth-child(4),:nth-child(5),:nth-child(12),:nth-child(13),:nth-child(15)) .gm-print text:not(:first-of-type) {
+  font-family: Georgia, serif;
+  letter-spacing: 1px;
 }
 .gm-lab .gm-landscape {
   background-image: url("./landscapes.webp");
@@ -732,11 +776,9 @@ body:has(.gm-modal[open]) {
 }
 
 /* Upright cases have a rounded hinge and a clear sleeve over the insert. */
-.v8 .gm-cases button:is(:nth-child(-n+5), :nth-child(9), :nth-child(n+12)) {
+.v8 .gm-cases button[data-case="face"] {
   --yaw: -7deg;
 
-  &:nth-child(even) { --yaw: -7deg; }
-  &:is(:nth-child(9), :nth-child(14), :nth-child(16)) { --yaw: -11deg; }
 
   &::before {
     content: "";
@@ -758,26 +800,20 @@ body:has(.gm-modal[open]) {
     position: absolute;
     inset: 0 auto 0 0;
     z-index: 1;
-    width: 12%;
+    width: 8%;
     background: linear-gradient(90deg, #141414, #686868 23%, #343434 48%, #0a0a0a 86%, #ffffff50);
   }
 
   & .gm-cover::after {
     content: "";
     position: absolute;
-    inset: 0 0 0 12%;
+    inset: 0 0 0 8%;
     background: linear-gradient(120deg, #fff3, transparent 38%, #fff1 40%, transparent 66%);
-    box-shadow: inset 0 .12cqw #ffffff85, inset 0 .5cqw #252525,
+    box-shadow: inset 0 .12cqw #ffffff85, inset 0 .14cqw #252525,
       inset 0 -.25cqw #151515, inset -.16cqw 0 #181818, inset .13cqw 0 #fff4;
   }
 
-  & .gm-cover b {
-    left: 12%;
-    padding: 26% 3% 10%;
-    font-size: .99cqw;
-    text-shadow: 0 1px 2px black;
-    background: linear-gradient(transparent, #080808e6 68%);
-  }
+  & .gm-art { filter: saturate(.55) contrast(1.12); }
 }
 
 .v8 .gm-cases::before,

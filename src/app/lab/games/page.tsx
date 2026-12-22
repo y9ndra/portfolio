@@ -114,6 +114,56 @@ function Scene({ i }: { i: number }) {
     );
   return <span className={"gm-art art" + i} aria-hidden="true" />;
 }
+// Break the print at the same points at every shelf size.
+const caseTitles = [
+  ["Sekiro"], ["Red Dead", "Redemption II"], ["Minecraft"], ["Elden Ring"],
+  ["Ghost of", "Tsushima"], ["God of War"], ["Dark Souls III"], ["Forza Horizon 5"],
+  ["Cyberpunk", "2077"], ["Alan Wake"], ["Black Flag"], ["Assassin’s Creed", "Odyssey"],
+  ["Hollow", "Knight"], ["The Last", "of Us"], ["Skyrim"], ["Red Dead", "Redemption"],
+];
+
+const caseLayout = [
+  "face", "face", "standing", "standing", "standing", "stack", "stack", "stack",
+  "standing", "stack", "stack", "standing", "stack", "standing", "standing", "standing",
+];
+
+function CasePrint({ i }: { i: number }) {
+  const lines = caseTitles[i];
+  if (caseLayout[i] !== "face") {
+    return (
+      <span className="gm-binding" aria-hidden="true">
+        <span className="gm-detail"><Scene i={i} /></span>
+        <svg viewBox="0 0 120 29" preserveAspectRatio="none">
+          <text x="13" y="19" fontSize="14">{num(i)}</text>
+          <path d="M24 5v19" stroke="currentColor" opacity=".4" />
+          <text x="60" y="19" fontSize="14" textLength="63" lengthAdjust="spacingAndGlyphs">
+            {lines.join(" ")}
+          </text>
+        </svg>
+      </span>
+    );
+  }
+  return (
+    <svg className="gm-print" viewBox="0 0 100 120" aria-hidden="true">
+      <path fill="#eeeae1" d="M8 0h92v14H8z" />
+      <path fill="#161616" d="M14 3h4l-4 8h-4zm6 0h4l-4 8h-4zm6 0h4l-4 8h-4z" />
+      <text x="87" y="11" fontSize="12" fill="#111">{num(i)}</text>
+      {lines.map((line, index) => (
+        <text
+          key={line}
+          x="54"
+          y={110 - (lines.length - index - 1) * 18}
+          fontSize={line.length > 10 ? 14 : 20}
+          textLength={line.length < 6 ? 59 : 80}
+          lengthAdjust="spacingAndGlyphs"
+        >
+          {line}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
 function Disc({ i }: { i: number }) {
   return (
     <span className="gm-disc">
@@ -339,6 +389,7 @@ export default function GamesLab() {
                   {games.map(([name], i) => (
                     <button
                       key={name}
+                      data-case={variant === 8 ? caseLayout[i] : undefined}
                       aria-label={name}
                       aria-pressed={id === i}
                       onPointerEnter={(e) => {
@@ -352,8 +403,8 @@ export default function GamesLab() {
                     >
                       {(variant === 4 || variant === 7) && <Disc i={i} />}
                       <span className="gm-cover">
-                        <Scene i={i} />
-                        <b>{name}</b>
+                        {(variant !== 8 || caseLayout[i] === "face") && <Scene i={i} />}
+                        {variant === 8 ? <CasePrint i={i} /> : <b>{name}</b>}
                       </span>
                     </button>
                   ))}
