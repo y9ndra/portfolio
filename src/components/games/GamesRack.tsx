@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import cabinet from "./walnut-unit.webp";
 import previews from "./previews.webp";
 import { slidePoster } from "../bookshelf/slidePoster";
 import { flushSync, preload } from "react-dom";
@@ -14,7 +15,8 @@ const positions = arrange(design);
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 export default function GamesRack() {
-  preload(previews.src, { as: "image" });
+  preload(cabinet.src, { as: "image", fetchPriority: "high" });
+  preload(previews.src, { as: "image", fetchPriority: "low" });
   const [id, pick] = useState(0);
   const title = games[id].name;
   const start = useRef<number | null>(null);

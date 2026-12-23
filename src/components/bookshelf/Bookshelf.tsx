@@ -3,7 +3,7 @@
 
 import { books, films, series } from "@/data/animeCollection";
 import Image from "next/image";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useMemo, useLayoutEffect, useRef, useState } from "react";
 import {
 
   ChevronLeft,
@@ -16,7 +16,8 @@ import {
 
 import { slidePoster } from "./slidePoster";
 import Poster from "./Poster";
-import { preload } from "react-dom";
+import { flushSync, preload } from "react-dom";
+import jackets from "./spines.webp";
 import previews from "./previews.webp";
 import walnut from "./tall.webp";
 import "./rack.css";
@@ -66,14 +67,15 @@ export default function Bookshelf({
   selected = -1,
   renderCard = renderPoster,
 }: { mode?: string; base?: number; selected?: number; renderCard?: (id: number, enlarged: boolean) => React.ReactNode }) {
-  if (renderCard === renderPoster) preload(previews.src, { as: "image" });
+  preload(jackets.src, { as: "image", fetchPriority: "high" });
+  if (renderCard === renderPoster) preload(previews.src, { as: "image", fetchPriority: "low" });
   const [preview, show] = useState<{
     id: number;
     button: HTMLButtonElement;
     theme: string;
   } | null>(null);
   const [id, select] = useState(0);
-  const [session, newSession] = useState(0);
+  const [open, setOpen] = useState(false);
   const [tone, setTone] = useState("Light");
   const dialog = useRef<HTMLDialogElement>(null);
   const origin = useRef<HTMLButtonElement | null>(null);
@@ -82,12 +84,13 @@ export default function Bookshelf({
     slidePoster(dialog.current, n);
     select((v) => (v + n + books.length) % books.length);
   };
-  function animateCard(close = false) {
+  const animateCard = useCallback((closingId?: number) => {
+    const close = closingId !== undefined;
     const modal = dialog.current!;
     const card = modal.querySelector("section")!;
     const book = origin.current!;
     const target = close
-      ? book.closest("article")?.querySelector(`[data-book="${id}"]`)
+      ? book.closest("article")?.querySelector(`[data-book="${closingId}"]`)
       : book;
     const peek = !close && modal.parentElement?.querySelector(".rack-peek");
     const source = (peek || target || book).getBoundingClientRect();
@@ -110,19 +113,7 @@ export default function Bookshelf({
       },
     );
     if (close) animation.onfinish = () => modal.close();
-  }
-  function inspect(i: number, theme: string, button: HTMLButtonElement) {
-    origin.current = button;
-    show(null);
-    select(i);
-    setTone(theme);
-    dialog.current!.showModal();
-    animateCard();
-  }
-  function peek(id: number, theme: string, button: HTMLButtonElement) {
-    if (dialog.current?.open) return;
-    show({ id, theme, button });
-  }
+  }, []);
   const previewRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const card = previewRef.current;
@@ -165,12 +156,24 @@ export default function Bookshelf({
       window.removeEventListener("scroll", position);
     };
   }, [preview]);
-  return (
-    <div
-      className="poster-lab"
-      onWheel={() => show(null)}
-      onTouchStart={() => show(null)}
-    >
+  // Hover and card navigation only change the overlay, not the shelves.
+  const rack = useMemo(() => {
+    function inspect(i: number, theme: string, button: HTMLButtonElement) {
+      origin.current = button;
+      flushSync(() => {
+        select(i);
+        setTone(theme);
+        setOpen(true);
+      });
+      dialog.current!.showModal();
+      animateCard();
+      show(null);
+    }
+    function peek(id: number, theme: string, button: HTMLButtonElement) {
+      if (dialog.current?.open) return;
+      show({ id, theme, button });
+    }
+    return (
       <div className="rack-pair">
         {(mode === "Both" ? ["Light", "Dark"] : [mode]).map((theme) => (
           <article
@@ -254,6 +257,15 @@ export default function Bookshelf({
           </article>
         ))}
       </div>
+    );
+  }, [animateCard, base, mode, selected]);
+  return (
+    <div
+      className="poster-lab"
+      onWheel={() => show(null)}
+      onTouchStart={() => show(null)}
+    >
+      {rack}
       {preview && (
         <aside
           key={preview.id}
@@ -267,16 +279,16 @@ export default function Bookshelf({
       )}
       <dialog
         ref={dialog}
-        onClose={() => newSession(value => value + 1)}
+        onClose={() => setOpen(false)}
         className="rack-theme rack-modal"
         aria-label="Anime details"
         data-theme={tone.toLowerCase()}
         onCancel={(e) => {
           e.preventDefault();
-          animateCard(true);
+          animateCard(id);
         }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) animateCard(true);
+          if (e.target === e.currentTarget) animateCard(id);
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") shift(-1);
@@ -291,7 +303,7 @@ export default function Bookshelf({
           }
         }}
       >
-        <section key={session}>
+        <section>
           <header>
             <small>Anime / {num(id)} of {books.length}</small>
             {mode !== "Site" && <button
@@ -300,11 +312,11 @@ export default function Bookshelf({
             >
               {tone === "Dark" ? <Sun size={17} /> : <Moon size={17} />}
             </button>}
-            <button aria-label="Close" onClick={() => animateCard(true)}>
+            <button aria-label="Close" onClick={() => animateCard(id)}>
               <X size={19} />
             </button>
           </header>
-          {renderCard(id, true)}
+          {open && renderCard(id, true)}
           <footer>
             <button onClick={() => shift(-1)}>
               <ChevronLeft size={16} /> Previous
