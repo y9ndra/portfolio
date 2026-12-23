@@ -129,6 +129,11 @@
   transform-origin: bottom center;
   aspect-ratio: auto;
 }
+.v8 .gm-cases button[aria-pressed=true] .gm-cover {outline:1px solid #fffd}
+.v8 .gm-cases button:is(:hover,:focus-visible) {
+  transform: var(--pull, translateY(-.72cqw));
+  z-index: 3;
+}
 .v8 [data-case="face"] { --pull: perspective(36cqw) rotateX(-9deg) translateY(-.42cqw); }
 .v8 .gm-cases button[data-case="standing"] { width: 2.05%; }
 .v8 .gm-cases button[data-case="stack"] {
