@@ -11,13 +11,64 @@
   isolation: isolate;
   user-select: none;
 }
+.gm-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.gm-art {
+  background: center/cover no-repeat;
+}
+.gm-screen {
+  position: absolute;
+  left: 10.5%;
+  top: 5.5%;
+  width: 79.2%;
+  height: 56.4%;
+  overflow: hidden;
+  background: #171717;
+  color: white !important;
+  touch-action: pan-y;
+}
+.gm-screen .gm-art {
+  animation: gm-fade 0.42s;
+}
+@keyframes gm-fade {
+  from {
+    opacity: 0.1;
+  }
+}
 @keyframes gm-rise {
   from {
     opacity: 0;
     transform: translateY(8px);
   }
 }
+.living .gm-screen {
+  left: 32%;
+  top: 2cqw;
+  width: 61%;
+  height: 34.3125cqw;
+  outline: .65cqw solid #181818;
+  border-radius: .15cqw;
+  box-shadow: 0 0 0 .78cqw #686868, .55cqw 1.3cqw 1.7cqw #0006;
+}
+.gm-pc-art { filter: grayscale(1); }
 .studio .gm-room { aspect-ratio: 100 / 76; }
+.living .pc-screen {
+  background: #080808;
+  padding: 0;
+  border: 0;
+  box-shadow: 0 0 0 .78cqw #555, 0 1cqw 1.7cqw #0006;
+}
+.pc-screen .gm-pc-art {
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
 .studio-19.spacious { height: 101cqw; padding-top: 3cqw; --room-height: 96cqw; }
 .studio-19 .gm-room { aspect-ratio: 100 / 96; }
 .gm-walnut-unit {
@@ -85,3 +136,4 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
 }
 .gm-cubbies > span:nth-child(2) { background-position: 19% 7%; }
 .gm-cubbies > span:last-child { background-position: 81% 7%; }
+.studio-19 .pc-screen { outline-width: .65cqw; }
