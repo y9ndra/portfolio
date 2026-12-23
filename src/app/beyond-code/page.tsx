@@ -4,6 +4,7 @@ import { BookOpen, Gamepad2 } from "lucide-react";
 import Footer from "@/components/Footer";
 import Bookshelf from "@/components/bookshelf/Bookshelf";
 import Link from "next/link";
+import HomeReturnLink from "@/components/HomeReturnLink";
 import { books } from "@/data/animeCollection";
 import { manga } from "@/data/anime";
 import "./collection.css";
@@ -39,9 +40,9 @@ export default async function Collection({
       <main className="proj-page-main">
         <div className="wrap collection">
           <div className="proj-detail-back-wrap a0">
-            <Link prefetch={false} href="/#beyond-code" scroll={false} className="proj-detail-back">
+            <HomeReturnLink section="beyond-code">
               <ArrowLeft /> <span className="btn-label">Back to Home</span>
-            </Link>
+            </HomeReturnLink>
             <span className="collection-count">
               {active === "anime" ? books.length + " titles" : pcGames.length + " games"}
             </span>
