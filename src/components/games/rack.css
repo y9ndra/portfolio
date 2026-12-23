@@ -31,3 +31,15 @@
 html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   filter: saturate(.28) brightness(.72) drop-shadow(0 1cqw 1cqw #000a);
 }
+/* Sample the empty bays of the anime rack. Keep the bevels on the wall unit. */
+.gm-rail, .gm-side-panel > span, .gm-cubbies > span {
+  position: absolute;
+  background: url("../bookshelf/tall.webp") no-repeat;
+}
+.gm-rail {
+  inset: 6.7% 5.45% auto 5.25%;
+  height: 7.6%;
+  background-size: 116% auto;
+  background-position: 50% 11%;
+  box-shadow: inset 0 .4cqw 1cqw #0002;
+}
