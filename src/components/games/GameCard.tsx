@@ -1,5 +1,59 @@
 import spines from "./spines.webp";
+import { useState } from "react";
+import Image from "next/image";
+import { Rotate3d, Gamepad2 } from "lucide-react";
+import previews from "./previews.webp";
 import { pcGames } from "./pcGames";
+const num = (i: number) => String(i + 1).padStart(2, "0");
+export function GameCard({ id }: { id: number }) {
+  const game = pcGames[id];
+  const [back, setBack] = useState(false);
+  const [failed, setFailed] = useState("");
+  const base = game.art.match(/^.*steamstatic.*apps\/\d+\//)?.[0];
+  const cover = base && base + (game.coverFolder ? game.coverFolder + "/" : "") + "library_600x900.jpg";
+  const portrait = cover && failed !== cover;
+  return (
+    <button type="button" className="poster-flip" aria-pressed={back}
+      onClick={() => setBack(!back)}>
+      <span className="poster-slide">
+        <span className="poster-rotor">
+          <span className="poster-front" aria-hidden={back} style={{
+            backgroundImage: `url("${previews.src}")`,
+            backgroundSize: "700% 400%",
+            backgroundPosition: `${(id % 7) * 100 / 6}% ${Math.floor(id / 7) * 100 / 3}%`,
+          }}>
+            <Image key={game.name} fill unoptimized loading="eager" fetchPriority="high" src={portrait ? cover : game.art}
+              alt="" onError={() => cover && setFailed(cover)} />
+            <strong>{game.name}</strong>
+          </span>
+          <span className="poster-back" aria-hidden={!back}>
+            <span className="poster-heading">
+              <strong style={{ fontSize: game.name.length > 20 ? "7.6cqw" : game.name.length > 11 ? "9cqw" : undefined }}>
+                {game.name.replace("Spider-Man", "Spider‑Man")}
+              </strong>
+              <small>#{num(id)}</small>
+            </span>
+            <span className="poster-notes">
+              <span>
+                <small>About the game</small>
+                {game.about}
+              </span>
+              <span>
+                <span className="poster-divider"><Gamepad2 aria-hidden /></span>
+                <small>My experience</small>
+                <em style={{ fontSize: game.experience.length > 80 ? "5.35cqw" : "6cqw" }}>
+                  &ldquo;{game.experience}&rdquo;
+                </em>
+              </span>
+            </span>
+            <span className="poster-words">{game.words}</span>
+          </span>
+        </span>
+      </span>
+      <span className="poster-hint"><Rotate3d size={16} />{back ? "Flip back" : "Flip for details"}</span>
+    </button>
+  );
+}
 
 export function GameSpine({ i }: { i: number }) {
   const { label, spine, kind } = pcGames[i];
