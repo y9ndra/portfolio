@@ -183,6 +183,46 @@
   background: linear-gradient(transparent 32%, #08080866 58%, #080808f5 96%);
 }
 .v8 .gm-print text { font-weight: 800; }
+.v8 .gm-cases button[data-case="face"] {
+  --yaw: -7deg;
+
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 95% -18% -7%;
+    background: radial-gradient(ellipse, #000e 20%, transparent 72%);
+  }
+
+  & .gm-cover {
+    transform: perspective(34cqw) rotateY(var(--yaw));
+    transform-origin: center bottom;
+    border: 0;
+    border-radius: .23cqw .12cqw .12cqw .23cqw;
+    box-shadow: .5cqw .1cqw .65cqw #000b, .17cqw 0 #100f0f;
+  }
+
+  & .gm-cover::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
+    width: 8%;
+    background: linear-gradient(90deg, #141414, #686868 23%, #343434 48%, #0a0a0a 86%, #ffffff50);
+  }
+
+  & .gm-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 8%;
+    background: linear-gradient(120deg, #fff3, transparent 38%, #fff1 40%, transparent 66%);
+    box-shadow: inset 0 .12cqw #ffffff85, inset 0 .14cqw #252525,
+      inset 0 -.25cqw #151515, inset -.16cqw 0 #181818, inset .13cqw 0 #fff4;
+  }
+
+  & .gm-art { filter: saturate(.55) contrast(1.12); }
+}
+
 .v8 .gm-cases::before,
 .v8 .gm-cases::after {
   content: "";
@@ -310,6 +350,7 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   transform: translateX(-50%);
 }
 .studio-19 .pc-screen { outline-width: .65cqw; }
+.studio-19 .gm-cases button { filter: drop-shadow(.15cqw .2cqw .15cqw #0006); }
 .living .gm-cases button .pc-sleeve {
   background: #121212;
   color: #fff;
@@ -322,6 +363,16 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
 .living .pc-sleeve > svg {
   text-rendering: geometricPrecision;
 }
+.living .pc-sleeve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#000b, #fff5 7%, transparent 16% 82%, #0009 97%),
+    linear-gradient(112deg, transparent 38%, #fff1 39%, transparent 59%);
+  box-shadow: inset 0 0 0 .1cqw #080808, inset .2cqw 0 #fff2;
+  border-radius: .18cqw;
+}
+
 /* Bent steel stops on the open ledge. */
 .gm-bookends {
   position: absolute;
@@ -355,6 +406,10 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   background: linear-gradient(#a09b92, #383632 38%, #101010);
   box-shadow: 0 .16cqw .22cqw #0009;
 }
+.studio-19 .gm-cases button[data-case="stack"] .gm-cover {
+  box-shadow: 0 .14cqw .22cqw #000a, .17cqw 0 .25cqw #0004;
+}
+
 .collection .games-space { container-type: size; min-height: 265px; justify-content: center; }
 .collection .games-space > .games-collection {
   flex: none;
