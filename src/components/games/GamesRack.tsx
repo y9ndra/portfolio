@@ -8,6 +8,11 @@ import "./rack.css";
 const positions = arrange(design);
 export default function GamesRack() {
   const [id, pick] = useState(0);
+  const step = (n: number) => {
+    pick((i) => (i + n + games.length) % games.length);
+  };
+  const shuffle = () =>
+    step(1 + Math.floor(Math.random() * (games.length - 1)));
   return (
     <div className="games-collection">
         <div className="gm-stage v8 living studio studio-19 spacious">
@@ -25,7 +30,11 @@ export default function GamesRack() {
                     <div className="gm-side-panel"><span /><span /><span /></div>
                     <div className="gm-cubbies"><span /><span /><span /></div>
                   </div>
-                  <div className="gm-dock" aria-hidden="true" />
+                  <button
+                    className="gm-dock"
+                    aria-label="Shuffle with controller"
+                    onClick={shuffle}
+                  />
                   <div className="gm-screen pc-screen" style={box(design.screen)}>
                     <span key={id} aria-hidden="true" className="gm-art gm-pc-art"
                       style={{ backgroundImage: "url(" + games[id].art + ")" }} />
