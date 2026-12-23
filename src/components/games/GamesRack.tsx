@@ -16,6 +16,7 @@ export default function GamesRack() {
             <div className="gm-side-panel"><span /><span /><span /></div>
             <div className="gm-cubbies"><span /><span /><span /></div>
           </div>
+          <div className="gm-dock" aria-hidden="true" />
           <div className="gm-screen pc-screen" style={{left:"8cqw",top:"23cqw",width:"60cqw",height:"33.75cqw"}}>
             <span className="gm-art gm-pc-art" style={{ backgroundImage: "url(" + games[0].art + ")" }} />
           </div>

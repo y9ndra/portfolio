@@ -47,6 +47,22 @@
     transform: translateY(8px);
   }
 }
+.v8 .gm-room::before, .v8 .gm-dock {
+  position:absolute;
+  bottom:45.9%;
+  background:bottom center / contain no-repeat;
+  filter:drop-shadow(0 .4cqw .3cqw #0006);
+  z-index:1;
+}
+.v8 .gm-dock {
+  left:78.8%;
+  width:20%;
+  aspect-ratio:920/619;
+  background-image:url("./pad.webp");
+  background-size:100% auto;
+  transition:filter .25s;
+}
+.v8 .gm-dock:hover {filter:brightness(1.15) drop-shadow(0 .4cqw .3cqw #0006)}
 .living .gm-screen {
   left: 32%;
   top: 2cqw;
@@ -58,6 +74,7 @@
 }
 .gm-pc-art { filter: grayscale(1); }
 .studio .gm-room { aspect-ratio: 100 / 76; }
+.studio .gm-dock { left: var(--pad); bottom: calc(var(--room-height, 76cqw) - var(--surface)); width: 14%; }
 .living .pc-screen {
   background: #080808;
   padding: 0;
