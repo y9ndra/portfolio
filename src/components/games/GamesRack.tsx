@@ -13,6 +13,7 @@ export default function GamesRack() {
         } as React.CSSProperties}>
           <div className="gm-walnut-unit" aria-hidden="true">
             <div className="gm-rail" />
+            <div className="gm-bookends" />
             <div className="gm-side-panel"><span /><span /><span /></div>
             <div className="gm-cubbies"><span /><span /><span /></div>
           </div>

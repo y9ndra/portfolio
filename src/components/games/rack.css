@@ -205,4 +205,28 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   transform: translateX(-50%);
 }
 .studio-19 .pc-screen { outline-width: .65cqw; }
+/* Bent steel stops on the open ledge. */
+.gm-bookends {
+  position: absolute;
+  left: 7cqw;
+  right: 30cqw;
+  top: 13.4cqw;
+}
+.gm-bookends::before,
+.gm-bookends::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 100%;
+  width: .76cqw;
+  height: 9.7cqw;
+  border-radius: .3cqw .1cqw 0 .18cqw;
+  background: linear-gradient(90deg, #171616, #77736d 27%, #353432 58%, #131212);
+  box-shadow: -.24cqw .1cqw .35cqw #0004;
+}
+.gm-bookends::after {
+  left: 100%;
+  right: auto;
+  transform: scaleX(-1);
+}
 .games-collection .gm-cases::after { content:none; }
