@@ -126,7 +126,7 @@ export const pcGames = [
     experience: "There was always that one guy who wouldn't listen.",
   },
   {
-    name: "Minecraft", label: "Minecraft", art: "/lab/shelves/game-0.webp",
+    name: "Minecraft", label: "Minecraft", art: "/assets/shelf/minecraft.webp",
     words: "Blocks · Exploration · Creation",
     about: "Mine your first block, build a shelter and decide what comes next, from a quiet farm to a journey through another dimension.",
     experience: "Never wanted to play it because of the graphics. My bro introduced me to it, and I ended up building everything.",
