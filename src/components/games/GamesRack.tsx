@@ -1,6 +1,7 @@
 "use client";
 
 import { pcGames as games } from "./pcGames";
+import { GameSpine } from "./GameCard";
 import "./rack.css";
 
 export default function GamesRack() {
@@ -22,6 +23,11 @@ export default function GamesRack() {
             <span className="gm-art gm-pc-art" style={{ backgroundImage: "url(" + games[0].art + ")" }} />
           </div>
           <div className="gm-cases">
+            {games.map(({ name, kind }, i) => (
+              kind === "standing" && <button key={name} disabled data-case={kind} aria-label={name} style={{left: (5 + i * 2.7) + "cqw", top: "-1cqw"}}>
+                <span className="gm-cover"><GameSpine i={i} /></span>
+              </button>
+            ))}
           </div>
         </div>
       </div>
