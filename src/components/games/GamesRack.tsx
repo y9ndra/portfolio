@@ -1,8 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
 import previews from "./previews.webp";
+import { slidePoster } from "../bookshelf/slidePoster";
 import { flushSync, preload } from "react-dom";
-import { X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { pcGames as games } from "./pcGames";
 import { GameCard, GameSpine } from "./GameCard";
 import { arrange, box, wallUnit as design } from "./layout";
@@ -22,6 +23,10 @@ export default function GamesRack() {
   const source = useRef<HTMLElement | null>(null);
   const step = (n: number) => {
     pick((i) => (i + n + games.length) % games.length);
+  };
+  const browse = (n: number) => {
+    if (showCard) slidePoster(dialog.current, n);
+    step(n);
   };
   const shuffle = () =>
     step(1 + Math.floor(Math.random() * (games.length - 1)));
@@ -63,7 +68,12 @@ export default function GamesRack() {
     if (reverse) motion.onfinish = () => dialog.current?.close();
   }
   return (
-    <div className="games-collection">
+    <div className="games-collection"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") browse(-1);
+        if (e.key === "ArrowRight") browse(1);
+      }}
+    >
         <div className="gm-stage v8 living studio studio-19 spacious">
               <div className="gm-room" style={{
                 "--unit": (design.caseSize?.[1] ?? 2.55) + "cqw",
@@ -131,6 +141,16 @@ export default function GamesRack() {
       <dialog className="gm-modal game-poster" aria-label={title}
         onClose={() => setShowCard(false)}
         ref={dialog}
+        onTouchStart={e => { start.current = e.touches[0].clientX; }}
+        onTouchEnd={e => {
+          if (start.current === null) return;
+          const dx = e.changedTouches[0].clientX - start.current;
+          start.current = null;
+          if (Math.abs(dx) > 45) {
+            e.preventDefault();
+            browse(dx < 0 ? 1 : -1);
+          }
+        }}
         onCancel={(e) => {
           e.preventDefault();
           animate(true);
@@ -149,6 +169,14 @@ export default function GamesRack() {
             </button>
           </header>
           {showCard && <GameCard id={id} />}
+          <footer>
+            <button aria-label="Previous" onClick={() => browse(-1)}>
+              <ChevronLeft size={16} /> Previous
+            </button>
+            <button aria-label="Next" onClick={() => browse(1)}>
+              Next <ChevronRight size={16} />
+            </button>
+          </footer>
         </section>
       </dialog>
     </div>
