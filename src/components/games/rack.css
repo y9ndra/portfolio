@@ -131,6 +131,11 @@
 }
 .v8 [data-case="face"] { --pull: perspective(36cqw) rotateX(-9deg) translateY(-.42cqw); }
 .v8 .gm-cases button[data-case="standing"] { width: 2.05%; }
+.v8 .gm-cases button[data-case="stack"] {
+  width: calc(var(--case-length) / 1.5);
+  height: 3.075%;
+  --pull: translateX(1.1cqw);
+}
 .v8 .gm-cover {
   border: none;
   border-radius: .25cqw;
@@ -219,6 +224,7 @@
 .studio .gm-cases::before { left: var(--plant); bottom: calc(var(--room-height, 76cqw) - var(--surface) - .25cqw); width: 14%; }
 .studio .gm-cases button[data-case] { transform-origin: bottom left; height: var(--length); width: var(--unit); }
 .studio .gm-cases button[data-case="face"] { width: calc(.76 * var(--length)); transform-origin: bottom center; }
+.studio .gm-cases button[data-case="stack"] { width: var(--length); height: var(--unit); }
 .studio [data-case="standing"] .gm-binding { width: var(--length); height: var(--unit); }
 .living .pc-screen {
   background: #080808;

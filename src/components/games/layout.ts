@@ -39,8 +39,9 @@ export function arrange(design: Design) {
     keys.forEach((k, index) => {
       const ids = groups[k];
       ids.forEach((id, i) => {
-        const left = start + i * unit;
-        const top = floor - length;
+        const stack = pcGames[id].kind === "stack";
+        const left = start + (stack ? [0,.45,-.18][i] : i * unit);
+        const top = floor - (stack ? (i + 1) * unit : length);
         positions[id] = { left: left + "cqw", top: top + "cqw", bottom: "auto", rotate: "0deg" };
       });
       start += spans[index] + gap;
