@@ -18,6 +18,7 @@ export default function GamesRack() {
   const [id, pick] = useState(0);
   const title = games[id].name;
   const start = useRef<number | null>(null);
+  const swiped = useRef(false);
   const [showCard, setShowCard] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const source = useRef<HTMLElement | null>(null);
@@ -99,18 +100,20 @@ export default function GamesRack() {
                     style={box(design.screen)}
                     aria-label={"Open " + title}
                     onPointerDown={(e) => {
+                      swiped.current = false;
                       start.current = e.clientX;
                       e.currentTarget.setPointerCapture(e.pointerId);
                     }}
                     onPointerCancel={() => (start.current = null)}
-                    onClick={(e) => {
-                      const dx =
-                        e.detail && start.current !== null
-                          ? e.clientX - start.current
-                          : 0;
+                    onPointerUp={(e) => {
+                      if (start.current === null) return;
+                      const dx = e.clientX - start.current;
                       start.current = null;
-                      if (Math.abs(dx) > 14) step(dx > 0 ? -1 : 1);
-                      else open(id, e.currentTarget);
+                      swiped.current = Math.abs(dx) > 14;
+                      if (swiped.current) step(dx > 0 ? -1 : 1);
+                    }}
+                    onClick={(e) => {
+                      if (!e.detail || !swiped.current) open(id, e.currentTarget);
                     }}
                   >
                     <span key={id} aria-hidden="true" className="gm-art gm-pc-art"

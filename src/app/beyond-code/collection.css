@@ -113,7 +113,7 @@
   .collection .proj-detail-back-wrap { padding-block: .6rem .25rem; }
   .collection .proj-page-header { padding-top: .25rem; margin-bottom: .25rem; }
 }
-@media (max-height: 500px) and (min-width: 550px) {
+@media (max-height: 500px) and (min-width: 480px) {
   .collection-page {
     position: relative;
     grid-template-rows: 1fr;
@@ -141,7 +141,7 @@
   .collection-page .footer-socials { margin-left: 0; }
   .collection-page .footer-views { display: none; }
 }
-@media (max-height: 500px) and (min-width: 550px) {
+@media (max-height: 500px) and (min-width: 480px) {
   .collection .rack-pair { overflow: clip; }
   .collection-page .footer-wrap { width: min(45%, 330px); }
   body:has(.collection-page) .navbar-radial {
@@ -153,5 +153,42 @@
   @media (max-width: 690px) {
     .collection-page .footer-socials .ic { width: 27px; height: 30px; }
     .collection-page .footer-socials { gap: .15rem; }
+  }
+}
+
+.collection-page .rack-modal .poster-hint { padding-block: 9px; }
+
+/* Keep the controls reachable on short landscape screens. */
+@media (max-height: 550px) and (min-width: 480px) {
+  .collection-page .collection dialog:is(.rack-modal, .gm-modal) {
+    width: min(94vw, 60dvh + 140px);
+    max-height: 96dvh;
+  }
+  .collection-page .collection dialog section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 154px;
+    grid-template-rows: auto 1fr;
+    gap: 0 12px;
+    padding: 8px;
+    max-height: 96dvh;
+  }
+  .collection-page .collection dialog .poster-flip {
+    grid-area: 1 / 1 / 3 / 2;
+    margin: 0;
+  }
+  .collection-page .collection dialog .poster-hint { padding: 5px 0; }
+  .collection-page .poster-back { padding: 4cqw 5cqw; }
+  .collection-page .poster-notes { padding-block: 1cqw; }
+  .collection-page .poster-notes :is(small, cite) { font-size: max(8px, 3.5cqw); }
+  .collection-page .collection dialog footer {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+  }
+  .collection-page .collection dialog footer button {
+    justify-content: center;
+    min-height: 40px;
   }
 }

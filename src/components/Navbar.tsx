@@ -75,7 +75,7 @@ export default function Navbar() {
     window.addEventListener("keydown", handleInteraction, { once: true, passive: true });
 
     const timerOpen = setTimeout(() => {
-      if (!userInteracted.current && window.scrollY < 50) {
+      if (!userInteracted.current && window.scrollY < 50 && window.location.pathname !== "/beyond-code") {
         setIsOpen(true);
       }
     }, 1000); // Delay slightly to allow page load transitions to finish
