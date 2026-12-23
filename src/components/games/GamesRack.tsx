@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { pcGames as games } from "./pcGames";
 import { GameSpine } from "./GameCard";
 import { arrange, box, wallUnit as design } from "./layout";
@@ -8,6 +8,8 @@ import "./rack.css";
 const positions = arrange(design);
 export default function GamesRack() {
   const [id, pick] = useState(0);
+  const title = games[id].name;
+  const start = useRef<number | null>(null);
   const step = (n: number) => {
     pick((i) => (i + n + games.length) % games.length);
   };
@@ -35,10 +37,27 @@ export default function GamesRack() {
                     aria-label="Shuffle with controller"
                     onClick={shuffle}
                   />
-                  <div className="gm-screen pc-screen" style={box(design.screen)}>
+                  <button
+                    className="gm-screen pc-screen"
+                    style={box(design.screen)}
+                    aria-label={"Open " + title}
+                    onPointerDown={(e) => {
+                      start.current = e.clientX;
+                      e.currentTarget.setPointerCapture(e.pointerId);
+                    }}
+                    onPointerCancel={() => (start.current = null)}
+                    onClick={(e) => {
+                      const dx =
+                        e.detail && start.current !== null
+                          ? e.clientX - start.current
+                          : 0;
+                      start.current = null;
+                      if (Math.abs(dx) > 14) step(dx > 0 ? -1 : 1);
+                    }}
+                  >
                     <span key={id} aria-hidden="true" className="gm-art gm-pc-art"
                       style={{ backgroundImage: "url(" + games[id].art + ")" }} />
-                  </div>
+                  </button>
                 <div className="gm-cases">
                   {games.map(({name, kind, art}, i) => (
                     <button key={name} data-case={kind} style={positions[i]}
