@@ -1,3 +1,5 @@
+import GamesRack from "@/components/games/GamesRack";
+import { pcGames } from "@/components/games/pcGames";
 import { BookOpen, Gamepad2 } from "lucide-react";
 import Footer from "@/components/Footer";
 import Bookshelf from "@/components/bookshelf/Bookshelf";
@@ -41,7 +43,7 @@ export default async function Collection({
               <ArrowLeft /> <span className="btn-label">Back to Home</span>
             </Link>
             <span className="collection-count">
-              {active === "anime" ? books.length + " titles" : "1 game"}
+              {active === "anime" ? books.length + " titles" : pcGames.length + " games"}
             </span>
           </div>
           <header className="proj-page-header a1">
@@ -64,8 +66,8 @@ export default async function Collection({
             </section>
           )}
           {active !== "anime" && (
-            <section>
-              <ul><li>Sekiro</li></ul>
+            <section className="collection-rack games-space" aria-label="Games">
+              <GamesRack />
             </section>
           )}
         </div>
