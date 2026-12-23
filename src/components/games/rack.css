@@ -54,6 +54,13 @@
   filter:drop-shadow(0 .4cqw .3cqw #0006);
   z-index:1;
 }
+.v8 .gm-room::before {
+  content:"";
+  left:2.8%;
+  width:11%;
+  aspect-ratio:820/900;
+  background-image:url("./headset.webp");
+}
 .v8 .gm-dock {
   left:78.8%;
   width:20%;
@@ -74,6 +81,7 @@
 }
 .gm-pc-art { filter: grayscale(1); }
 .studio .gm-room { aspect-ratio: 100 / 76; }
+.studio .gm-room::before { left: var(--phones); bottom: calc(var(--room-height, 76cqw) - var(--surface)); }
 .studio .gm-dock { left: var(--pad); bottom: calc(var(--room-height, 76cqw) - var(--surface)); width: 14%; }
 .living .pc-screen {
   background: #080808;
@@ -153,4 +161,8 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
 }
 .gm-cubbies > span:nth-child(2) { background-position: 19% 7%; }
 .gm-cubbies > span:last-child { background-position: 81% 7%; }
+.studio-19 .gm-room::before {
+  left: 84.25%;
+  transform: translateX(-50%);
+}
 .studio-19 .pc-screen { outline-width: .65cqw; }
