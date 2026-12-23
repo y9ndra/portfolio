@@ -28,6 +28,16 @@
   background: url("./walnut-unit.webp") center / 100% 100% no-repeat;
   filter: saturate(.38) brightness(1.16) drop-shadow(0 1cqw 1cqw #0003);
 }
+/* Stretch only the cabinet below the tabletop, keeping the upper shelves fixed. */
+.gm-walnut-unit::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -8.08cqw;
+  background: inherit;
+  background-size: 100% 126.08cqw;
+  background-position: bottom;
+  clip-path: inset(69.6cqw 0 0);
+}
 html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   filter: saturate(.28) brightness(.72) drop-shadow(0 1cqw 1cqw #000a);
 }
@@ -43,3 +53,19 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   background-position: 50% 11%;
   box-shadow: inset 0 .4cqw 1cqw #0002;
 }
+.gm-cubbies {
+  position: absolute;
+  inset: 73.5cqw 4.4% -2.1cqw 4.2%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5%;
+}
+.gm-cubbies > span {
+  position: relative;
+  background-size: 230% auto;
+  background-position: center 7%;
+  box-shadow: inset 0 .6cqw 1.5cqw #100700a6;
+  mask-image: linear-gradient(90deg, transparent, black 6% 94%, transparent);
+}
+.gm-cubbies > span:nth-child(2) { background-position: 19% 7%; }
+.gm-cubbies > span:last-child { background-position: 81% 7%; }
