@@ -19,19 +19,48 @@ export default function GamesRack() {
   const start = useRef<number | null>(null);
   const [showCard, setShowCard] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const source = useRef<HTMLElement | null>(null);
   const step = (n: number) => {
     pick((i) => (i + n + games.length) % games.length);
   };
   const shuffle = () =>
     step(1 + Math.floor(Math.random() * (games.length - 1)));
-  function open(i: number) {
+  function open(i: number, el: HTMLElement) {
     // Mount the cover before measuring the dialog for the opening animation.
     flushSync(() => {
       pick(i);
       setShowCard(true);
 
     });
+    source.current = el;
     dialog.current!.showModal();
+    animate(false);
+  }
+  function animate(reverse: boolean) {
+    const panel = dialog.current!.querySelector("section")!;
+    const a = source.current!.getBoundingClientRect(),
+      b = panel.getBoundingClientRect();
+    const x = a.left + a.width / 2 - b.left - b.width / 2,
+      y = a.top + a.height / 2 - b.top - b.height / 2;
+    const motion = panel.animate(
+      [
+        {
+          transform: `translate(${x}px,${y}px) scale(${Math.min(0.8, a.width / b.width)})`,
+          opacity: 0.25,
+        },
+        { transform: "none", opacity: 1 },
+      ],
+      {
+        duration: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? 0
+          : reverse
+            ? 260
+            : 490,
+        direction: reverse ? "reverse" : "normal",
+        easing: reverse ? "ease-in" : "cubic-bezier(.2,.8,.25,1)",
+      },
+    );
+    if (reverse) motion.onfinish = () => dialog.current?.close();
   }
   return (
     <div className="games-collection">
@@ -71,7 +100,7 @@ export default function GamesRack() {
                           : 0;
                       start.current = null;
                       if (Math.abs(dx) > 14) step(dx > 0 ? -1 : 1);
-                      else open(id);
+                      else open(id, e.currentTarget);
                     }}
                   >
                     <span key={id} aria-hidden="true" className="gm-art gm-pc-art"
@@ -83,7 +112,7 @@ export default function GamesRack() {
                       aria-label={name} aria-pressed={id === i}
                       onPointerEnter={e => { if (e.pointerType === "mouse") pick(i); }}
                       onFocus={() => pick(i)}
-                      onClick={() => open(i)}>
+                      onClick={e => open(i, e.currentTarget)}>
                       <span className="gm-cover">
                         {kind === "face" ? <>
                           <span className="gm-art gm-pc-cover" aria-hidden="true"
@@ -104,10 +133,10 @@ export default function GamesRack() {
         ref={dialog}
         onCancel={(e) => {
           e.preventDefault();
-          dialog.current?.close();
+          animate(true);
         }}
         onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close();
+          if (e.target === e.currentTarget) animate(true);
         }}
       >
         <section>
@@ -115,7 +144,7 @@ export default function GamesRack() {
             <small>
               Game / {num(id)} of {games.length}
             </small>
-            <button aria-label="Close" onClick={() => dialog.current?.close()}>
+            <button aria-label="Close" onClick={() => animate(true)}>
               <X />
             </button>
           </header>
