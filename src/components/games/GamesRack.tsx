@@ -11,6 +11,7 @@ export default function GamesRack() {
           "--pad": "33cqw", "--plant": "77cqw", "--surface": "70.7cqw",
         } as React.CSSProperties}>
           <div className="gm-walnut-unit" aria-hidden="true">
+            <div className="gm-rail" />
           </div>
         </div>
       </div>
