@@ -36,6 +36,17 @@
 .gm-screen .gm-art {
   animation: gm-fade 0.42s;
 }
+.gm-cases {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 3%;
+  left: 52%;
+  width: 40%;
+  bottom: 10.7%;
+  height: 15%;
+}
 @keyframes gm-fade {
   from {
     opacity: 0.1;
@@ -70,6 +81,31 @@
   transition:filter .25s;
 }
 .v8 .gm-dock:hover {filter:brightness(1.15) drop-shadow(0 .4cqw .3cqw #0006)}
+.v8 .gm-cases {
+  /* The room is 3:2, so a horizontal spine spans two thirds of the height percentage. */
+  --case-length: 12.3%;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.v8 .gm-cases::before,
+.v8 .gm-cases::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(.4cqw .25cqw .32cqw #0009);
+}
+.v8 .gm-cases::before {
+  left: 82%;
+  bottom: 28.95%;
+  width: 11.5%;
+  aspect-ratio: 240 / 197;
+  background: url("./pothos.webp") center / contain no-repeat,
+    radial-gradient(ellipse 35% 5% at 51% 96%, #000d, transparent);
+  filter: saturate(.54) brightness(1.22) drop-shadow(.4cqw .15cqw .3cqw #0009);
+}
 .living .gm-screen {
   left: 32%;
   top: 2cqw;
@@ -79,10 +115,12 @@
   border-radius: .15cqw;
   box-shadow: 0 0 0 .78cqw #686868, .55cqw 1.3cqw 1.7cqw #0006;
 }
+.living .gm-cases::after { content: none; }
 .gm-pc-art { filter: grayscale(1); }
 .studio .gm-room { aspect-ratio: 100 / 76; }
 .studio .gm-room::before { left: var(--phones); bottom: calc(var(--room-height, 76cqw) - var(--surface)); }
 .studio .gm-dock { left: var(--pad); bottom: calc(var(--room-height, 76cqw) - var(--surface)); width: 14%; }
+.studio .gm-cases::before { left: var(--plant); bottom: calc(var(--room-height, 76cqw) - var(--surface) - .25cqw); width: 14%; }
 .living .pc-screen {
   background: #080808;
   padding: 0;
@@ -161,8 +199,10 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
 }
 .gm-cubbies > span:nth-child(2) { background-position: 19% 7%; }
 .gm-cubbies > span:last-child { background-position: 81% 7%; }
+.studio-19 .gm-cases::before { bottom: 82.3cqw; }
 .studio-19 .gm-room::before {
   left: 84.25%;
   transform: translateX(-50%);
 }
 .studio-19 .pc-screen { outline-width: .65cqw; }
+.games-collection .gm-cases::after { content:none; }
