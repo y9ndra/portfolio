@@ -420,3 +420,29 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   font: 14px/1.5 var(--font-sans-alt);
 }
 .games-collection .gm-cases::after { content:none; }
+.game-poster .poster-back { isolation: isolate; }
+.game-mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 94%;
+  aspect-ratio: 1;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: radial-gradient(closest-side, black 35%, transparent 100%);
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: difference;
+  opacity: .155;
+}
+.game-mark > span {
+  position: absolute;
+  background: center top / cover no-repeat;
+}
+
+[data-theme="light"] .game-poster .game-mark {
+  mix-blend-mode: multiply;
+  opacity: .1;
+}
+[data-theme="light"] .game-poster .game-mark > span { filter: none !important; }
+

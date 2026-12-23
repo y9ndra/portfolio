@@ -5,6 +5,25 @@ import { Rotate3d, Gamepad2 } from "lucide-react";
 import previews from "./previews.webp";
 import { pcGames } from "./pcGames";
 const num = (i: number) => String(i + 1).padStart(2, "0");
+// Detail coordinates use the 100 by 150 preview tiles as a common reference.
+function GameWatermark({ id, cover }: { id: number; cover: string }) {
+  const { name, detail: { x, y, size, invert, boost } } = pcGames[id];
+  const agent = name === "Valorant";
+  const src = agent ? "https://media.valorant-api.com/agents/add6443a-41bd-e414-f6ad-e58d267f4e95/displayicon.png" : cover;
+  return (
+    <span className="game-mark" aria-hidden>
+      <span style={{
+        width: 10000 / size + "%",
+        aspectRatio: agent ? "1" : "2 / 3",
+        left: (50 - x * 100 / size) + "%",
+        top: (50 - y * 100 / size) + "%",
+        backgroundImage: "url(" + src + ")",
+        filter: invert ? "invert(1)" : boost ? "brightness(" + boost + ")" : undefined,
+      }} />
+    </span>
+  );
+}
+
 export function GameCard({ id }: { id: number }) {
   const game = pcGames[id];
   const [back, setBack] = useState(false);
@@ -27,6 +46,7 @@ export function GameCard({ id }: { id: number }) {
             <strong>{game.name}</strong>
           </span>
           <span className="poster-back" aria-hidden={!back}>
+            <GameWatermark id={id} cover={portrait ? cover : game.art} />
             <span className="poster-heading">
               <strong style={{ fontSize: game.name.length > 20 ? "7.6cqw" : game.name.length > 11 ? "9cqw" : undefined }}>
                 {game.name.replace("Spider-Man", "Spider‑Man")}
