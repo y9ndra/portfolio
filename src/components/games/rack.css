@@ -303,7 +303,10 @@ body:has(.gm-modal[open]) {
   aspect-ratio: 240 / 197;
   background: url("./pothos.webp") center / contain no-repeat,
     radial-gradient(ellipse 35% 5% at 51% 96%, #000d, transparent);
-  filter: saturate(.54) brightness(1.22) drop-shadow(.4cqw .15cqw .3cqw #0009);
+  filter: var(--plant-finish, saturate(.38) brightness(1.16)) drop-shadow(.4cqw .15cqw .3cqw #0009);
+}
+html:not([data-theme="light"]) .games-collection .gm-cases::before {
+  --plant-finish: saturate(.28) brightness(.72);
 }
 .living .gm-screen {
   left: 32%;
