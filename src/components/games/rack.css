@@ -3,6 +3,35 @@
   cursor: pointer;
   gap: 8px;
 }
+.games-collection header {
+  flex-wrap: wrap;
+}
+.gm-modal header button:first-of-type {
+  margin-left: auto;
+}
+.games-collection :is(header, footer) button {
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 13px;
+}
+.gm-modal footer {
+  justify-content: space-between;
+}
+.games-collection small {
+  font: 11px var(--font-mono, monospace);
+  color: var(--t2);
+}
+.games-collection header { display:flex; align-items:center; }
+.games-collection footer {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.games-collection footer svg,
+.gm-modal header svg {
+  width: 16px;
+  height: 19px;
+}
 .gm-stage {
   height: 78cqw;
   display: flex;
@@ -76,6 +105,28 @@
 }
 .gm-cover .gm-art {
   background-size: auto 100%;
+}
+.gm-modal {
+  margin: auto;
+  width: min(560px, 92vw);
+  overflow: visible;
+  background: transparent;
+  color: var(--t1);
+}
+.gm-modal::backdrop {
+  background: #080808a8;
+  backdrop-filter: blur(6px);
+}
+.gm-modal section {
+  padding: 20px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  max-height: 90dvh;
+  overflow: auto;
+}
+body:has(.gm-modal[open]) {
+  overflow: hidden;
 }
 @keyframes gm-fade {
   from {
@@ -263,6 +314,58 @@
   background-size: cover;
 }
 .living .gm-print { background: none; }
+
+
+.gm-modal.game-poster {
+  width: min(400px, 92vw, max(250px, calc(60dvh - 80px)));
+  --bg-2: #f1f1ef;
+}
+html:not([data-theme="light"]) .game-poster { --bg-2: #1c1c1c; }
+[data-theme="light"] .game-poster {
+  --bg: #fafafa;
+  --t1: #181818;
+  --t2: #606060;
+  --border: #ddd;
+}
+.game-poster section { padding: 12px; }
+.game-poster .poster-flip {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  container-type: inline-size;
+  overflow: clip;
+}
+.game-poster footer { padding-top: 6px; }
+.game-poster footer button { display: flex; align-items: center; gap: 4px; }
+.game-poster .poster-notes small { font-size: max(10px, 3.3cqw); }
+.game-poster .poster-heading small { font-size: 4cqw; }
+
+.game-poster .poster-back { isolation: isolate; }
+.game-mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 94%;
+  aspect-ratio: 1;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: radial-gradient(closest-side, black 35%, transparent 100%);
+  filter: grayscale(1) contrast(1.25);
+  mix-blend-mode: difference;
+  opacity: .155;
+}
+.game-mark > span {
+  position: absolute;
+  background: center top / cover no-repeat;
+}
+
+[data-theme="light"] .game-poster .game-mark {
+  mix-blend-mode: multiply;
+  opacity: .1;
+}
+[data-theme="light"] .game-poster .game-mark > span { filter: none !important; }
+
 .studio .gm-room { aspect-ratio: 100 / 76; }
 .studio .gm-room::before { left: var(--phones); bottom: calc(var(--room-height, 76cqw) - var(--surface)); }
 .studio .gm-dock { left: var(--pad); bottom: calc(var(--room-height, 76cqw) - var(--surface)); width: 14%; }
@@ -356,6 +459,7 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
 }
 .studio-19 .pc-screen { outline-width: .65cqw; }
 .studio-19 .gm-cases button { filter: drop-shadow(.15cqw .2cqw .15cqw #0006); }
+
 .living .gm-cases button .pc-sleeve {
   background: #121212;
   color: #fff;
@@ -415,6 +519,7 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   box-shadow: 0 .14cqw .22cqw #000a, .17cqw 0 .25cqw #0004;
 }
 
+
 .collection .games-space { container-type: size; min-height: 265px; justify-content: center; }
 .collection .games-space > .games-collection {
   flex: none;
@@ -424,30 +529,6 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
   color: var(--t1);
   font: 14px/1.5 var(--font-sans-alt);
 }
+.games-collection footer { display:flex; gap:6px; align-items:center; }
+.games-collection .game-poster { background: transparent; }
 .games-collection .gm-cases::after { content:none; }
-.game-poster .poster-back { isolation: isolate; }
-.game-mark {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 94%;
-  aspect-ratio: 1;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  mask-image: radial-gradient(closest-side, black 35%, transparent 100%);
-  filter: grayscale(1) contrast(1.25);
-  mix-blend-mode: difference;
-  opacity: .155;
-}
-.game-mark > span {
-  position: absolute;
-  background: center top / cover no-repeat;
-}
-
-[data-theme="light"] .game-poster .game-mark {
-  mix-blend-mode: multiply;
-  opacity: .1;
-}
-[data-theme="light"] .game-poster .game-mark > span { filter: none !important; }
-
