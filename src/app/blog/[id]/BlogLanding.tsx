@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import HomeReturnLink from "@/components/HomeReturnLink";
 import { useCardTilt } from "@/hooks/useCardTilt";
 
 interface BlogPart {
@@ -186,9 +187,9 @@ export default function BlogLanding({ blog }: BlogLandingProps) {
       {/* Back button */}
       <div className="wrap">
         <div className="proj-detail-back-wrap a0">
-          <Link href="/#blog" className="proj-detail-back">
+          <HomeReturnLink section="blog">
             <ArrowLeft /> Back to Blogs
-          </Link>
+          </HomeReturnLink>
         </div>
       </div>
 

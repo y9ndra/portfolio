@@ -59,14 +59,17 @@ const ArrowRight = () => (
 );
 
 /** Fetches /api/oss once; `failed` lets cards fall back to dashes. */
+// Preserve the repository metadata row during client-side returns while stats refresh.
+let lastStats: OssResponse | null = null;
+
 export function useOssStats() {
-  const [data, setData] = useState<OssResponse | null>(null);
+  const [data, setData] = useState<OssResponse | null>(lastStats);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let cancelled = false;
     fetch("/api/oss")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: OssResponse) => { if (!cancelled) setData(d); })
+      .then((d: OssResponse) => { if (!cancelled) { lastStats = d; setData(d); } })
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, []);

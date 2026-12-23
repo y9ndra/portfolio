@@ -8,22 +8,11 @@ import { inletLighting } from "./inletLighting";
 import pocketInlet from "./inlet-pocket.webp";
 import wideInlet from "./inlet-wide.webp";
 import WelcomeEntry from "./WelcomeEntry";
-import { isHomeReturnNavigation } from "@/lib/homeReturn";
+import { HOME_POSITION_KEY, isHomeReturnNavigation, readHomePosition, type HomePosition } from "@/lib/homeReturn";
 
 // This module stays loaded during client-side navigation, but resets on a reload.
 let homeVisitedInDocument = false;
-type HomePosition = { top: number; section: string | null; viewportTop?: number };
 let lastHomePosition: HomePosition | null = null;
-const HOME_POSITION_KEY = "portfolio-home-position";
-
-function readHomePosition() {
-  try {
-    const value = JSON.parse(sessionStorage.getItem(HOME_POSITION_KEY) || "null");
-    if (value && typeof value.top === "number" && Number.isFinite(value.top) && value.top >= 0 &&
-      (typeof value.section === "string" || value.section === null)) return value as HomePosition;
-  } catch { /* The page still works without storage. */ }
-  return null;
-}
 
 function saveHomePosition() {
   try { if (lastHomePosition) sessionStorage.setItem(HOME_POSITION_KEY, JSON.stringify(lastHomePosition)); } catch { /* Storage is optional. */ }
@@ -44,19 +33,19 @@ export default function Ocean() {
   const [returnVisit, setReturnVisit] = useState(false);
   const expanded = phase === "open";
 
-  const shelfReturn = useRef<(() => void) | null>(null);
+  const sectionReturn = useRef<(() => void) | null>(null);
 
   // The expanded banner hides the rest of the document. Mount the settled
   // layout before paint so the browser never displays the top on return.
   useLayoutEffect(() => {
     if (!homeVisitedInDocument && !isHomeReturnNavigation()) return;
     const saved = lastHomePosition ?? readHomePosition();
-    if (saved?.section !== "beyond-code" || typeof saved.viewportTop !== "number" ||
-        (location.hash && location.hash !== "#beyond-code")) return;
+    if (!saved || (saved.section !== "beyond-code" && saved.section !== "blog") ||
+        (location.hash && location.hash !== "#" + saved.section)) return;
 
-    const shelf = document.getElementById("beyond-code");
+    const section = document.getElementById(saved.section);
     const main = stage.current?.closest("main");
-    if (!shelf || !main) return;
+    if (!section || !main) return;
 
     const offset = saved.viewportTop;
 
@@ -67,17 +56,35 @@ export default function Ocean() {
     setRestoring(true);
 
     // ResizeObserver runs after layout and before paint, including the first
-    // layout and any size changes from sections mounting above the shelf.
-    const alignShelf = () => {
-      const delta = shelf.getBoundingClientRect().top - offset;
-      if (Math.abs(delta) >= .5) window.scrollBy({ top: delta, behavior: "instant" });
+    // layout and any size changes from sections mounting above the target section.
+    const alignSection = () => {
+      const delta = typeof offset === "number"
+        ? section.getBoundingClientRect().top - offset
+        : saved.top - window.scrollY;
+      if (Math.abs(delta) > .5) window.scrollBy({ top: delta, behavior: "instant" });
     };
-    shelfReturn.current = alignShelf;
-    const observer = new ResizeObserver(alignShelf);
+    sectionReturn.current = alignSection;
+    const observer = new ResizeObserver(alignSection);
     observer.observe(main);
+    // A section above the target can resize while the total page height stays fixed.
+    for (const sibling of main.children) {
+      if (sibling === section) break;
+      observer.observe(sibling);
+    }
+    // Re-align in the same task when async content changes above the origin.
+    const changes = new MutationObserver(alignSection);
+    const stats = main.querySelector("#open-source");
+    if (stats) changes.observe(stats, { childList: true, subtree: true });
+    if (saved.section === "beyond-code") {
+      const skills = main.querySelector("#skills");
+      if (skills) changes.observe(skills, { childList: true, subtree: true });
+    }
     const events = new AbortController();
+    // History navigation can reset the scroll after layout without resizing main.
+    window.addEventListener("scroll", alignSection, { passive: true, signal: events.signal });
     const stop = () => {
       observer.disconnect();
+      changes.disconnect();
       events.abort();
       clearTimeout(timer);
     };
@@ -93,11 +100,11 @@ export default function Ocean() {
   }, []);
 
   useLayoutEffect(() => {
-    if (restoring && phase === "settled") shelfReturn.current?.();
+    if (restoring && phase === "settled") sectionReturn.current?.();
   }, [restoring, phase]);
 
   useEffect(() => {
-    if (shelfReturn.current) return;
+    if (sectionReturn.current) return;
     let restoreFrame = 0;
     let restoreTimer = 0;
     let finalRestoreTimer = 0;
@@ -232,12 +239,12 @@ export default function Ocean() {
   }, [intro]);
 
   useEffect(() => {
-    if (phase !== "settled" || intro !== "done" || restoring) return;
+    if (phase !== "settled" || intro !== "done") return;
     let navigating = false;
     let navigationTimer = 0;
     let saveTimer = 0;
     const remember = () => {
-      if (navigating || window.location.pathname !== "/") return;
+      if (restoring || navigating || window.location.pathname !== "/") return;
       const focusLine = window.innerHeight * .35;
       const sections = Array.from(document.querySelectorAll<HTMLElement>("main section[id]"));
       const section = sections.find(element => {
@@ -258,7 +265,7 @@ export default function Ocean() {
       lastHomePosition = {
         top: window.scrollY,
         section: section?.id ?? lastHomePosition?.section ?? null,
-        viewportTop: section?.id === "beyond-code" ? section.getBoundingClientRect().top : undefined,
+        viewportTop: section?.getBoundingClientRect().top,
       };
       clearTimeout(saveTimer);
       saveHomePosition();

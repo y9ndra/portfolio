@@ -305,7 +305,7 @@ export default function GithubCalendar({ collapsible = false, id }: GithubCalend
     return labels;
   };
 
-  if (loading) {
+  if (loading && !collapsible) {
     return (
       <div className="gc-wrap corner-box" style={{ opacity: 0.7 }}>
         {/* Header Skeleton */}
@@ -373,7 +373,7 @@ export default function GithubCalendar({ collapsible = false, id }: GithubCalend
   const header = (
     <>
       <div className="gc-title">
-        <span className="gc-count">{totalCount.toLocaleString()}</span> Contributions
+        <span className="gc-count">{loading ? "…" : totalCount.toLocaleString()}</span> Contributions
         {collapsible && !open && (
           <span className="gc-spark" aria-hidden="true">
             {spark.map((lvl, i) => <span key={i} className={`gc-key lvl-${lvl}`} />)}
@@ -404,6 +404,7 @@ export default function GithubCalendar({ collapsible = false, id }: GithubCalend
         <button
           type="button"
           className="gc-head gc-toggle"
+          disabled={loading}
           onClick={() => setOpen((o) => !o)}
           aria-expanded={open}
           aria-label={open ? "Collapse contribution calendar" : "Expand contribution calendar"}
