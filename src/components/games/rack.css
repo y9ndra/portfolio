@@ -339,6 +339,7 @@ html:not([data-theme="light"]) .game-poster { --bg-2: #1c1c1c; }
 }
 .game-poster section { padding: 12px; }
 .game-poster .poster-flip {
+  position: relative;
   display: block;
   width: 100%;
   margin-top: 8px;
