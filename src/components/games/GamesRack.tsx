@@ -27,7 +27,7 @@ export default function GamesRack() {
           </div>
           <div className="gm-cases">
             {games.map(({ name, kind, art }, i) => (
-              kind !== "stack" && <button key={name} disabled data-case={kind} aria-label={name} style={positions[i]}>
+              <button key={name} disabled data-case={kind} aria-label={name} style={positions[i]}>
                 <span className="gm-cover">
                   {kind === "face" ? <>
                     <span className="gm-art gm-pc-cover" aria-hidden="true"
