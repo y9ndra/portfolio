@@ -1,0 +1,33 @@
+.gm-stage {
+  height: 78cqw;
+  display: flex;
+  align-items: center;
+  animation: gm-rise 0.45s;
+}
+.gm-room {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.5;
+  isolation: isolate;
+  user-select: none;
+}
+@keyframes gm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.studio .gm-room { aspect-ratio: 100 / 76; }
+.studio-19.spacious { height: 101cqw; padding-top: 3cqw; --room-height: 96cqw; }
+.studio-19 .gm-room { aspect-ratio: 100 / 96; }
+.gm-walnut-unit {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 89cqw;
+  pointer-events: none;
+  background: url("./walnut-unit.webp") center / 100% 100% no-repeat;
+  filter: saturate(.38) brightness(1.16) drop-shadow(0 1cqw 1cqw #0003);
+}
+html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
+  filter: saturate(.28) brightness(.72) drop-shadow(0 1cqw 1cqw #000a);
+}

@@ -1,0 +1,19 @@
+"use client";
+
+import "./rack.css";
+
+export default function GamesRack() {
+  return (
+    <div className="games-collection">
+      <div className="gm-stage v8 living studio studio-19 spacious">
+        <div className="gm-room" style={{
+          "--unit": "2.7cqw", "--length": "14.4cqw", "--phones": "78cqw",
+          "--pad": "33cqw", "--plant": "77cqw", "--surface": "70.7cqw",
+        } as React.CSSProperties}>
+          <div className="gm-walnut-unit" aria-hidden="true">
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
