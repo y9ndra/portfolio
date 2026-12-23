@@ -16,7 +16,7 @@ export default function BookshelfLab() {
         <Link href="/lab/beyond-code">
           <ArrowLeft size={15} /> All concepts
         </Link>
-        <Link href="/lab/games">Games lab</Link>
+        <Link href="/beyond-code?tab=games">Games collection</Link>
         <div>
           {["Both", "Light", "Dark"].map((m) => (
             <button

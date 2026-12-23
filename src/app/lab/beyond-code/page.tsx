@@ -227,7 +227,7 @@ export default function Lab() {
   return (
     <main className="bc-lab">
       <header>
-        <Link href="/lab/bookshelf">Full bookshelf</Link><Link href="/lab/games">Games lab</Link>
+        <Link href="/lab/bookshelf">Full bookshelf</Link><Link href="/beyond-code?tab=games">Games collection</Link>
         <Link href="/lab/tabletops">
           <ArrowLeft size={14} /> Shelf lab
         </Link>
