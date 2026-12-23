@@ -1,5 +1,5 @@
 import spines from "./spines.webp";
-import { useState } from "react";
+import { memo, useState } from "react";
 import Image from "next/image";
 import { Rotate3d, Gamepad2 } from "lucide-react";
 import previews from "./previews.webp";
@@ -75,7 +75,7 @@ export function GameCard({ id }: { id: number }) {
   );
 }
 
-export function GameSpine({ i }: { i: number }) {
+export const GameSpine = memo(function GameSpine({ i }: { i: number }) {
   const { label, spine, kind } = pcGames[i];
   return (
     <span className="gm-binding pc-sleeve" aria-hidden="true">
@@ -92,4 +92,4 @@ export function GameSpine({ i }: { i: number }) {
       </svg>
     </span>
   );
-}
+});

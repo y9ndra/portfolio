@@ -39,7 +39,7 @@ export default async function Collection({
       <main className="proj-page-main">
         <div className="wrap collection">
           <div className="proj-detail-back-wrap a0">
-            <Link href="/#beyond-code" scroll={false} className="proj-detail-back">
+            <Link prefetch={false} href="/#beyond-code" scroll={false} className="proj-detail-back">
               <ArrowLeft /> <span className="btn-label">Back to Home</span>
             </Link>
             <span className="collection-count">
@@ -52,10 +52,10 @@ export default async function Collection({
               <span className="section-title">Beyond Code</span>
             </div>
             <nav className="collection-switch" aria-label="Collection">
-              <Link replace href="/beyond-code?tab=anime" aria-current={active === "anime" ? "page" : undefined}>
+              <Link replace prefetch={false} href="/beyond-code?tab=anime" aria-current={active === "anime" ? "page" : undefined}>
                 <BookOpen size={15} aria-hidden /> Anime
               </Link>
-              <Link replace href="/beyond-code?tab=games" aria-current={active === "games" ? "page" : undefined}>
+              <Link replace prefetch={false} href="/beyond-code?tab=games" aria-current={active === "games" ? "page" : undefined}>
                 <Gamepad2 size={16} aria-hidden /> Games
               </Link>
             </nav>
