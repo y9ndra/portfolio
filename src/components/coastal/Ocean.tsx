@@ -18,6 +18,11 @@ function saveHomePosition() {
   try { if (lastHomePosition) sessionStorage.setItem(HOME_POSITION_KEY, JSON.stringify(lastHomePosition)); } catch { /* Storage is optional. */ }
 }
 
+// A cached home route can retain an earlier fragment before the latest destination.
+function homeSection() {
+  return window.location.hash.split("#").at(-1) ?? "";
+}
+
 export default function Ocean() {
   const stage = useRef<HTMLElement>(null);
   const wheelUntil = useRef(-Infinity);
@@ -39,9 +44,10 @@ export default function Ocean() {
   // layout before paint so the browser never displays the top on return.
   useLayoutEffect(() => {
     if (!homeVisitedInDocument && !isHomeReturnNavigation()) return;
+    const hash = homeSection();
     const saved = lastHomePosition ?? readHomePosition();
     if (!saved || (saved.section !== "beyond-code" && saved.section !== "blog") ||
-        (location.hash && location.hash !== "#" + saved.section)) return;
+        (hash && hash !== saved.section)) return;
 
     const section = document.getElementById(saved.section);
     const main = stage.current?.closest("main");
@@ -125,7 +131,7 @@ export default function Ocean() {
       if (returning || window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) setIntro("done");
       else setIntro("playing");
 
-      const hash = window.location.hash.slice(1);
+      const hash = homeSection();
       const saved = returning && lastHomePosition && (!hash || hash === lastHomePosition.section) ? lastHomePosition : null;
       if (saved) {
         setRestoring(true);
