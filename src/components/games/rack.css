@@ -534,10 +534,10 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
 }
 
 
-.collection .games-space { container-type: size; min-height: 265px; justify-content: center; }
+.collection .games-space { container-type: size; justify-content: center; }
 .collection .games-space > .games-collection {
   flex: none;
-  width: min(100%, max(238px, 98cqh));
+  width: min(100%, 98cqh);
   margin: auto;
   container-type: inline-size;
   color: var(--t1);
