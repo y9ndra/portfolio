@@ -537,11 +537,15 @@ html:not([data-theme="light"]) .games-collection .gm-walnut-unit {
 .collection .games-space { container-type: size; justify-content: center; }
 .collection .games-space > .games-collection {
   flex: none;
-  width: min(100%, 98cqh);
-  margin: auto;
+  width: min(112%, 100vw - 12px, 102cqh);
+  align-self: center;
+  margin-block: auto;
   container-type: inline-size;
   color: var(--t1);
   font: 14px/1.5 var(--font-sans-alt);
+}
+@media (max-height: 500px) and (min-width: 480px) {
+  .collection .games-space > .games-collection { max-width: 100%; }
 }
 .games-collection footer { display:flex; gap:6px; align-items:center; }
 .games-collection .game-poster { background: transparent; }
