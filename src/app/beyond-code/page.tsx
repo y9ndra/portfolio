@@ -24,7 +24,11 @@ const ArrowLeft = () => (
   </svg>
 );
 
-export const metadata = { title: "Beyond Code — Yugendhra E" };
+export const metadata = {
+  title: "Beyond Code — Yugendhra E",
+  description: "Explore Yugendhra’s collection of anime, films and PC games.",
+  alternates: { canonical: "/beyond-code" },
+};
 
 export default async function Collection({
   searchParams,
