@@ -1,9 +1,13 @@
+import sekiroScreen from "./sekiro-screen.jpg";
+import sekiroCase from "./sekiro-case.jpg";
+import redDeadCase from "./red-dead-case.jpg";
+
 const steam = (id: number) =>
   `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${id}/header.jpg`;
 
 export const pcGames = [
   {
-    name: "Sekiro: Shadows Die Twice", label: "Sekiro", art: steam(814380), kind: "face",
+    name: "Sekiro: Shadows Die Twice", label: "Sekiro", art: steam(814380), screen: sekiroScreen.src, caseArt: sekiroCase.src, kind: "face",
     detail: { x: 61, y: 52, size: 94 },
     words: "Precision · Duty · Resurrection",
     about: "A shinobi with a prosthetic arm cuts through war-torn Japan to rescue the young lord he swore to protect.",
@@ -46,7 +50,7 @@ export const pcGames = [
     experience: "That underwater girl scared the hell out of me.",
   },
   {
-    name: "Red Dead Redemption", label: "Red Dead|Redemption", art: steam(2668510), kind: "face",
+    name: "Red Dead Redemption", label: "Red Dead|Redemption", art: steam(2668510), caseArt: redDeadCase.src, kind: "face",
     detail: { x: 55, y: 38, size: 64 },
     words: "Outlaws · Family · Redemption",
     about: "Forced to hunt down his old gang, John Marston rides across the American frontier to bring his family home.",
