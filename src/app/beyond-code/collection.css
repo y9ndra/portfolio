@@ -12,17 +12,21 @@
   border-radius: 999px;
   background: var(--bg-2);
 }
-.collection-switch::before {
-  content: "";
+/* Reveal the contrasting labels exactly where the pill passes over them. */
+.collection-highlight {
   position: absolute;
-  inset: 4px auto 4px 4px;
-  width: calc(50% - 4px);
+  inset: 4px;
+  display: flex;
   background: var(--t1);
-  border-radius: inherit;
-  transition: transform .36s cubic-bezier(.22,1,.36,1);
+  color: var(--bg);
+  pointer-events: none;
+  clip-path: inset(0 50% 0 0 round 999px);
+  transition: clip-path 440ms cubic-bezier(.4, 0, .18, 1);
 }
-.collection-switch:has(a:last-child[aria-current])::before { transform: translateX(100%); }
-.collection-switch a {
+.collection-switch[data-active="games"] .collection-highlight {
+  clip-path: inset(0 0 0 50% round 999px);
+}
+.collection-switch :is(a, .collection-highlight > span) {
   position: relative;
   flex: 1;
   display: flex;
@@ -31,17 +35,18 @@
   gap: .45rem;
   min-height: 36px;
   border-radius: inherit;
-  color: var(--t2);
   font: 600 .85rem var(--font-sans-alt);
+}
+.collection-switch a {
+  color: var(--t2);
   transition: color .2s;
 }
 .collection-switch a:hover { color: var(--t1); }
-.collection-switch a[aria-current] { color: var(--bg); }
 .collection .collection-rack.rack-lab { padding-top: 0; }
 .collection ul { list-style: none; padding: 0; }
 .collection li { padding: .65rem 1rem; border-radius: .4rem; }
 @media (prefers-reduced-motion: reduce) {
-  .collection-switch::before, .collection-switch a { transition: none; }
+  .collection-highlight, .collection-switch a { transition: none; }
 }
 
 /* Match the visible viewport while mobile browser controls are expanded. */
@@ -77,7 +82,7 @@ body:has(.collection-page) {
 .collection .section-head { margin: 0; }
 .collection .proj-page-header { margin-bottom: .6rem; }
 .collection .collection-switch { width: min(100%, 13rem); margin: 0; }
-.collection .collection-switch a { min-height: 30px; font-size: .8rem; }
+.collection .collection-switch :is(a, .collection-highlight > span) { min-height: 30px; font-size: .8rem; }
 .collection .collection-rack,
 .collection .collection-rack > div {
   display: flex;
@@ -100,7 +105,7 @@ body:has(.collection-page) {
 }
 @media (max-width: 420px) {
   .collection .section-title { padding-inline: .7rem; }
-  .collection .collection-switch a { gap: .2rem; }
+  .collection .collection-switch :is(a, .collection-highlight > span) { gap: .2rem; }
   .collection .collection-switch { max-width: 11rem; }
 }
 @media (max-width: 350px) {

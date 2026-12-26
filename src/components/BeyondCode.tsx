@@ -1,3 +1,4 @@
+import { warmRack } from "./warmRack";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { edges, sheetHeight } from "./bookshelf/spines";
@@ -21,7 +22,7 @@ export default function BeyondCode() {
                 const width = edges[index + 1] - edges[index];
                 const sheetWidth = edges[manga.length];
                 return (
-                  <Link className="shelf-volume" key={slug} href={`/beyond-code?tab=anime&title=${slug}`} aria-label={`View ${title} in Anime`} style={{ aspectRatio: width / sheetHeight }}>
+                  <Link onPointerEnter={() => warmRack("anime")} onFocus={() => warmRack("anime")} className="shelf-volume" key={slug} href={`/beyond-code?tab=anime&title=${slug}`} aria-label={`View ${title} in Anime`} style={{ aspectRatio: width / sheetHeight }}>
                     <span
                       className="shelf-jacket"
                       aria-hidden="true"
@@ -34,16 +35,16 @@ export default function BeyondCode() {
                 );
               })}
             </div>
-            <Link className="shelf-handheld" href="/beyond-code?tab=games" aria-label="View games">
+            <Link onPointerEnter={() => warmRack("games")} onFocus={() => warmRack("games")} className="shelf-handheld" href="/beyond-code?tab=games" aria-label="View games">
               <Image src="/assets/shelf/sekiro.webp" alt="Handheld displaying Wolf overlooking Ashina Castle in Sekiro" width={780} height={391} unoptimized draggable={false}/>
             </Link>
-            <Link className="shelf-controller" href="/beyond-code?tab=games" aria-label="View games">
+            <Link onPointerEnter={() => warmRack("games")} onFocus={() => warmRack("games")} className="shelf-controller" href="/beyond-code?tab=games" aria-label="View games">
               <Image src="/assets/shelf/controller.webp" alt="Game controller" width={400} height={226} unoptimized draggable={false}/>
             </Link>
           </div>
           <div className="shelf-plank" aria-hidden="true" />
           <div className="proj-view-all-wrap">
-            <Link className="btn btn-line proj-view-all-btn" href="/beyond-code">
+            <Link onPointerEnter={() => warmRack("anime")} onFocus={() => warmRack("anime")} className="btn btn-line proj-view-all-btn" href="/beyond-code">
               <span className="btn-label">View collection</span>
               <ArrowRight size={12} aria-hidden="true" />
             </Link>
