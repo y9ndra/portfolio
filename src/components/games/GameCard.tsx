@@ -29,7 +29,7 @@ export function GameCard({ id }: { id: number }) {
   const [back, setBack] = useState(false);
   const [failed, setFailed] = useState("");
   const base = game.art.match(/^.*steamstatic.*apps\/\d+\//)?.[0];
-  const cover = base && base + (game.coverFolder ? game.coverFolder + "/" : "") + "library_600x900.jpg";
+  const cover = game.caseArt ?? (base && base + (game.coverFolder ? game.coverFolder + "/" : "") + "library_600x900.jpg");
   const portrait = cover && failed !== cover;
   return (
     <button type="button" className="poster-flip" aria-pressed={back}

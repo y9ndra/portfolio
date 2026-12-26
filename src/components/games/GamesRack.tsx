@@ -119,10 +119,10 @@ export default function GamesRack() {
                     }}
                   >
                     <span key={id} aria-hidden="true" className="gm-art gm-pc-art"
-                      style={{ backgroundImage: "url(" + games[id].art + ")" }} />
+                      style={{ backgroundImage: "url(" + (games[id].screen ?? games[id].art) + ")" }} />
                   </button>
                 <div className="gm-cases">
-                  {games.map(({name, kind, art}, i) => (
+                  {games.map(({name, kind, art, caseArt}, i) => (
                     <button key={name} data-case={kind} style={positions[i]}
                       aria-label={name} aria-pressed={id === i}
                       onPointerEnter={e => { if (e.pointerType === "mouse") pick(i); }}
@@ -131,7 +131,7 @@ export default function GamesRack() {
                       <span className="gm-cover">
                         {kind === "face" ? <>
                           <span className="gm-art gm-pc-cover" aria-hidden="true"
-                            style={{ backgroundImage: "url(" + art.replace("header.jpg", "library_600x900.jpg") + ")" }} />
+                            style={{ backgroundImage: "url(" + (caseArt ?? art.replace("header.jpg", "library_600x900.jpg")) + ")" }} />
                           <svg className="gm-print" viewBox="0 0 100 120" aria-hidden="true">
                             <path fill="#eeeae1" d="M8 0h92v14H8z" />
                             <text x="19" y="11" fontSize="11" fill="#111">PC</text>
