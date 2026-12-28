@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import webcamPhoto from "./camera.webp";
 import { workstation } from "./workstation";
+import keyboardPhoto from "./board.webp";
 import cubePhoto from "./puzzle.webp";
 
 import crew from "./crew.webp";
@@ -222,6 +223,77 @@ export function buildDesk(manager:T.LoadingManager){
   }
   shadow(cube,0,-2.82,0,11,11);
 
+  const keys=item(-13.5,64.84,21);
+  box(keys,ink,0,.76,0,47,1.5,19,.55);
+  const boardMap=texture(keyboardPhoto.src);
+  const deck=finish(boardMap,.49,.74);
+  deck.metalness=.46;
+  // Keep the light in the switch wells visible under the tray.
+  deck.emissiveIntensity=.42;
+  const lightWells=kit.paint(1024,256,c=>{
+    const grad=c.createLinearGradient(0,0,1024,0);
+    ["#0d6637","#2ddd61","#df4024","#ed1426","#6939d6","#1366fe"].forEach((color,i)=>grad.addColorStop(i/5,color));
+    c.fillStyle=grad;c.fillRect(0,0,1024,256);
+  });
+  const switches=new T.MeshStandardMaterial({color:"#161418",emissiveMap:lightWells,emissive:0xffffff,emissiveIntensity:1.26});
+  const capFinish=finish(boardMap,.63,.69);
+  const wrist=finish(boardMap,.71,.55);
+  const plate=box(keys,deck,0,1.43,-2.65,46.85,.52,13.6,.22);
+  project(plate.geometry,keyboardPhoto,[34,19,714,21,731,226,16,224],
+    (x,_,z)=>[x/46.85+.5,z/13.6+.5]);
+  const rest=new T.Shape();
+  rest.moveTo(-22.7,-4);rest.lineTo(-15,-4);rest.lineTo(-14,-4.65);
+  rest.lineTo(-4,-4.65);rest.lineTo(-3,-4);rest.lineTo(22.7,-4);
+  rest.quadraticCurveTo(23.26,-4,23.26,-4.6);rest.lineTo(23.26,-8.68);
+  rest.quadraticCurveTo(23.26,-9.42,22.62,-9.42);rest.lineTo(-22.62,-9.42);
+  rest.quadraticCurveTo(-23.26,-9.42,-23.26,-8.68);rest.lineTo(-23.26,-4.6);
+  rest.quadraticCurveTo(-23.26,-4,-22.7,-4);
+  const palm=new T.ExtrudeGeometry(rest,{depth:.26,bevelSize:.11,bevelThickness:.1,bevelSegments:5});
+  project(palm,keyboardPhoto,[18,231,728,231,732,321,15,321],(x,y)=>[x/47+.5,(-y-4)/5.55]);
+  mesh(keys,palm,wrist,0,1.42,0).rotation.x=-Math.PI/2;
+
+  // Trace each key in the reference, undo the taper of the keyboard, and
+  // carry the key legend on its sculpted top so it stays aligned in profile.
+  function key(l:number,r:number,t:number,b:number){
+    const v=(t+b)/2;
+    const factor=46.85/(680+(v-20)*.17);
+    const cx=((l+r)/2-374)*factor;
+    const cz=(v-18)*.065-9.45;
+    const w=(r-l)*factor-.065,d=(b-t)*.065-.075;
+    const socket=box(keys,switches,cx,1.75,cz,w-.064,.179,d-.08,.065);
+    const verts=socket.geometry.attributes;
+    for(let i=0;i<verts.uv.count;i++)verts.uv.setX(i,(cx+verts.position.getX(i))/47+.5);
+    const cap=new RoundedBoxGeometry(w,.89,d,2,.117);
+    const p=cap.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const f=p.getY(i)+.445;
+      const x=p.getX(i)*(1-.21*f/w),z=p.getZ(i)*(1-.19*f/d);
+      p.setXYZ(i,x,p.getY(i),z);
+      const u=x/w+.5;
+      const a=T.MathUtils.clamp(z/d+.5+(1-f)*.10,.02,.98);
+      cap.attributes.uv.setXY(i,(l+1+u*(r-l-2))/keyboardPhoto.width,1-(t+a*(b-t))/keyboardPhoto.height);
+    }
+    cap.computeVertexNormals();
+    mesh(keys,cap,capFinish,cx,2.235,cz);
+  }
+  function bank(t:number,b:number,l:number,r:number,n:number){
+    const unit=(r-l)/n;
+    for(let k=0;k<n;k++)key(l+k*unit,l+(k+1)*unit,t,b);
+  }
+  key(37,68,20,53);
+  for(const x of [96,229,362])bank(21,53,x,x+120,4);
+  bank(22,54,492,582,3);
+  bank(60,90,34,424,13);key(424,480,60,90);
+  key(32,74,90,120);bank(90,120,74,441,12);key(441,481,90,150);
+  key(30,81,120,150);bank(120,150,81,441,12);
+  key(27,95,150,181);bank(150,181,95,399,10);key(399,481,150,181);
+  bank(181,215,23,147,3);key(147,322,181,222);bank(181,215,322,482,4);
+  bank(61,92,492,582,3);bank(92,123,492,582,3);
+  key(523,555,151,181);bank(181,216,493,586,3);
+  bank(62,93,593,717,4);bank(93,123,594,689,3);key(689,720,93,154);
+  bank(123,154,595,690,3);bank(154,183,597,692,3);key(692,724,154,216);
+  key(599,660,183,216);key(660,692,183,216);
+  shadow(keys,0,-.015,0,47.6,22);
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
   // individual fan blades cheap to draw without losing per-object picking.
