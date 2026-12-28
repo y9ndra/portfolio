@@ -1,7 +1,9 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { workstation } from "./workstation";
 
+import crew from "./crew.webp";
 
 type Point = [number,number,number];
 type Finish = string | T.Material;
@@ -89,7 +91,13 @@ type Quad = [number,number,number,number,number,number,number,number];
 export function buildDesk(manager:T.LoadingManager){
   const kit=makeTools(manager);
   const {mesh,box,ball,rod,texture,project,finish,print,shadow,item,root,pieces,ink,edge,satin,rubber,glass,luminous,metal}=kit;
-  for(const obj of pieces){    obj.updateWorldMatrix(true,true);
+  const frame=workstation(kit);
+
+  pieces.push(frame);
+  // Merge only within an item. This keeps the 104 separate key tops and
+  // individual fan blades cheap to draw without losing per-object picking.
+  for(const obj of pieces){
+    obj.updateWorldMatrix(true,true);
     const inverse=obj.matrixWorld.clone().invert();
     const batches=new Map<T.Material,T.BufferGeometry[]>();
     obj.traverse(m=>{
