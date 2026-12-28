@@ -1,13 +1,11 @@
 "use client";
 
 import GamesRack from "@/components/games/GamesRack";
-import { pcGames } from "@/components/games/pcGames";
 import { useSearchParams } from "next/navigation";
 import { BookOpen, Gamepad2 } from "lucide-react";
 import Bookshelf from "@/components/bookshelf/Bookshelf";
 import { warmRack } from "@/components/warmRack";
 import HomeReturnLink from "@/components/HomeReturnLink";
-import { books } from "@/data/animeCollection";
 import { manga } from "@/data/anime";
 
 const ArrowLeft = () => (
@@ -45,9 +43,6 @@ export default function Collection() {
             <HomeReturnLink section="beyond-code">
               <ArrowLeft /> <span className="btn-label">Back to Home</span>
             </HomeReturnLink>
-            <span className="collection-count">
-              {active === "anime" ? books.length + " titles" : pcGames.length + " games"}
-            </span>
           </div>
           <header className="proj-page-header a1">
             <h1 className="sr-only">Beyond Code</h1>
