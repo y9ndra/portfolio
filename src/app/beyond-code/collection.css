@@ -1,7 +1,3 @@
-.collection-count {
-  color: var(--t2);
-  font: .75rem var(--font-mono, monospace);
-}
 .collection-switch {
   position: relative;
   display: flex;
