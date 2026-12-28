@@ -1,6 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import webcamPhoto from "./camera.webp";
 import { workstation } from "./workstation";
 
 import crew from "./crew.webp";
@@ -159,6 +160,40 @@ export function buildDesk(manager:T.LoadingManager){
   box(monitor,metal,0,1,-4.2,3.54,1.6,9,.36);
   box(monitor,rubber,0,.12,-7.5,2.8,.24,1.22,.09);
   shadow(monitor,0,.03,0,53,21);
+
+  const cam=item(3.6,74.06,5);
+  box(cam,rubber,0,.28,-.35,4.12,.54,3.9,.23);
+  box(cam,satin,0,.89,.76,3.74,1.27,1.17,.32);
+  rod(cam,ink,[-1.66,1.25,.03],[1.66,1.25,.03],.61);
+  for(const side of [-1,1]){
+    rod(cam,satin,[side*1.02,1.25,.03],[side*2.01,1.25,.03],.65);
+    rod(cam,rubber,[side*2.01,1.25,.03],[side*2.04,1.25,.03],.25);
+    box(cam,edge,side*1.46,1,.05,.94,1.23,1.76,.15);
+    rod(cam,ink,[side*3.8,2.9,-1.07],[side*3.8,2.9,-1.11],.14);
+    box(cam,edge,side*3.8,2.9,-1.12,.17,.031,.01).rotation.z=.57;
+  }
+  rod(cam,rubber,[0,2.9,-1.06],[0,2.9,-1.97],.31,.17);
+  rod(cam,satin,[0,-.02,-.45],[0,.06,-.45],.44);
+  rod(cam,metal,[0,-.04,-.45],[0,-.02,-.45],.34);
+  rod(cam,ink,[0,-.06,-.45],[0,-.04,-.45],.25);
+  const faceplate=new T.Shape();
+  faceplate.moveTo(-4,1.39);faceplate.lineTo(4,1.39);
+  faceplate.absarc(4,0,1.39,Math.PI/2,-Math.PI/2,true);
+  faceplate.lineTo(-4,-1.39);faceplate.absarc(-4,0,1.39,-Math.PI/2,Math.PI/2,true);
+  mesh(cam,new T.ExtrudeGeometry(faceplate,{depth:1.77,bevelSegments:5,bevelSize:.11,bevelThickness:.14}),satin,0,2.9,-.94);
+  // Project only the front shell of the product photo, keeping the hinge and lens three-dimensional.
+  const shell=new T.ShapeGeometry(faceplate,40);
+  const coords=shell.attributes.position;
+  for(let i=0;i<coords.count;i++){
+    shell.attributes.uv.setXY(i,.5+coords.getX(i)*.087,.69+coords.getY(i)*.179);
+  }
+  mesh(cam,shell,new T.MeshStandardMaterial({map:texture(webcamPhoto.src),roughness:.45}),0,2.9,.982);
+  rod(cam,glass,[0,2.9,.98],[0,2.9,1.11],.65,.6,64);
+  const lens=new T.MeshPhysicalMaterial({color:"#0c1628",roughness:.15,metalness:.6,clearcoat:1});
+  ball(cam,lens,0,2.9,1.105,.55,.55,.14);
+  ball(cam,luminous("#c6d7ed"),-.12,3.07,1.236,.064,.037,.019);
+  ball(cam,luminous("#4492b9"),.12,2.71,1.236,.082,.022,.014);
+  shadow(cam,0,-.04,0,15,7);
 
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
