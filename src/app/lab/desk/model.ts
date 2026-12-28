@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { workstation } from "./workstation";
 
 import crew from "./crew.webp";
+import displayPhoto from "./display.webp";
 
 type Point = [number,number,number];
 type Finish = string | T.Material;
@@ -92,6 +93,72 @@ export function buildDesk(manager:T.LoadingManager){
   const kit=makeTools(manager);
   const {mesh,box,ball,rod,texture,project,finish,print,shadow,item,root,pieces,ink,edge,satin,rubber,glass,luminous,metal}=kit;
   const frame=workstation(kit);
+
+  const monitor=item(2.4,74,-4.4);
+  const rise=(x:number)=>x*x/340;
+  function curved(w:number,h:number,y:number,z:number,c:Finish,mode:"panel"|"chin"|"bar"){
+    const geo=new T.PlaneGeometry(w,h,80,2);
+    const {position,uv}=geo.attributes;
+    for(let i=0;i<position.count;i++){
+      position.setZ(i,rise(position.getX(i)));
+      if(mode==="panel")continue;
+      const u=uv.getX(i),v=1-uv.getY(i),bow=4*u*(1-u);
+      const top=mode==="chin"?446-8*u-5*bow:416-6*u-7*bow;
+      const bottom=mode==="chin"?464-10*u-6*bow:442-8*u-4*bow;
+      uv.setXY(i,(40+637*u)/displayPhoto.width,1-T.MathUtils.lerp(top,bottom,v)/displayPhoto.height);
+    }
+    geo.computeVertexNormals();mesh(monitor,geo,c,0,y,z);
+  }
+  const body=new T.BoxGeometry(54.4,31.8,2.3,56);
+  const pos=body.attributes.position;
+  for(let i=0;i<pos.count;i++)pos.setZ(i,pos.getZ(i)+rise(pos.getX(i)));
+  body.computeVertexNormals();mesh(monitor,body,ink,0,24,0);
+  const displayMap=texture(displayPhoto.src);
+  const lcd=texture(crew.src);
+  const screen=(map:T.Texture,intensity:number)=>new T.MeshPhysicalMaterial({
+    color:0x0b1016,emissive:0xd4edff,emissiveMap:map,emissiveIntensity:intensity,roughness:.36,clearcoat:.24,clearcoatRoughness:.21,
+  });
+  curved(53.35,28.38,25.15,1.18,screen(lcd,.95),"panel");
+  curved(53.35,1.62,10.16,1.18,screen(displayMap,.82),"bar");
+  curved(54.3,1.17,8.71,1.19,finish(displayMap,.38),"chin");
+  ball(monitor,luminous("#4aaaff"),25.1,8.6,rise(25.1)+1.26,.1);
+  // Die-cast crescent with a flat underside and radiused ends, swept across the desk.
+  const stand=new T.Shape();
+  stand.moveTo(-17.45,-7.6);
+  stand.quadraticCurveTo(0,11.7,17.45,-7.6);
+  stand.quadraticCurveTo(17.96,-9.46,16.28,-9.16);
+  stand.quadraticCurveTo(0,6.85,-16.28,-9.16);
+  stand.quadraticCurveTo(-17.96,-9.46,-17.45,-7.6);
+  const crescent=new T.ExtrudeGeometry(stand,{depth:1.03,bevelSize:.17,bevelThickness:.17,bevelSegments:5,curveSegments:70});
+  mesh(monitor,crescent,metal,0,.4,0).rotation.x=-Math.PI/2;
+  for(const s of [-1,1]){
+    box(monitor,metal,s*1.28,6.5,-1.8,1.31,10.92,1.4,.16).rotation.set(-.14,0,-s*.08);
+    box(monitor,rubber,s*16.64,.127,8.37,1.28,.25,1.5,.09).rotation.y=-s*.64;
+    shadow(monitor,s*15,.03,7.4,6,5);
+    shadow(monitor,s*9,.025,1.49,19,6);
+  }
+  box(monitor,satin,0,18,-1.42,38,15,2.7,1.32);
+  for(let i=0;i<62;i++)box(monitor,ink,i*.49-15,23,-2.79,.2,2,.15,.055);
+  box(monitor,edge,0,14,-2.84,8,6,.48,.17);
+  for(const x of [-3.2,3.2])for(const y of [12,16]){
+    rod(monitor,ink,[x,y,-3.08],[x,y,-3.15],.28);
+    box(monitor,edge,x,y,-3.16,.39,.069,.013).rotation.z=.6;
+  }
+  rod(monitor,satin,[-2.7,11.3,-2.83],[2.7,11.3,-2.83],.85);
+  for(let i=0;i<2;i++){
+    const x=6+i*2.4;
+    box(monitor,metal,x,13,-2.81,1.76,.8,.15,.055);
+    box(monitor,ink,x,13,-2.91,1.54,.63,.09,.04);
+    box(monitor,edge,x,13,-2.963,1.13,.13,.026);
+  }
+  rod(monitor,ink,[10.8,13,-2.73],[10.8,13,-2.96],.42);
+  rod(monitor,metal,[10.8,13,-2.83],[10.8,13,-2.99],.13);
+  for(let i=0;i<5;i++)rod(monitor,satin,[20+i,8,.7],[20+i,8.18,.7],.26);
+  print(monitor,"acer",0,30,-1.22,6.2,2.2);
+  monitor.children.at(-1)!.rotation.y=Math.PI;
+  box(monitor,metal,0,1,-4.2,3.54,1.6,9,.36);
+  box(monitor,rubber,0,.12,-7.5,2.8,.24,1.22,.09);
+  shadow(monitor,0,.03,0,53,21);
 
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
