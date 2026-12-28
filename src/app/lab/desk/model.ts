@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import webcamPhoto from "./camera.webp";
 import { workstation } from "./workstation";
+import { cabinet } from "./cabinet";
 import keyboardPhoto from "./board.webp";
 import cubePhoto from "./puzzle.webp";
 
@@ -356,6 +357,7 @@ export function buildDesk(manager:T.LoadingManager){
   box(mouse,"#ab3432",0,-.112,0,.15,.01,.34);
   rod(keys,rubber,[13.65,1.11,-9.47],[13.65,1.11,-10.41],.31,.18);
   shadow(mouse,0,-.107,0,10,16);
+  cabinet(kit);
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
   // individual fan blades cheap to draw without losing per-object picking.
