@@ -6,6 +6,7 @@ import { workstation } from "./workstation";
 import keyboardPhoto from "./board.webp";
 import cubePhoto from "./puzzle.webp";
 
+import mousePhoto from "./mouse.webp";
 import crew from "./crew.webp";
 import displayPhoto from "./display.webp";
 
@@ -294,6 +295,67 @@ export function buildDesk(manager:T.LoadingManager){
   bank(123,154,595,690,3);bank(154,183,597,692,3);key(692,724,154,216);
   key(599,660,183,216);key(660,692,183,216);
   shadow(keys,0,-.015,0,47.6,22);
+  const mouse=item(25.5,64.925,21);
+  // Vary the shell width and palm height along the mouse, wrapping the print over both flanks.
+  const shellMap=texture(mousePhoto.src);
+  const profile=[
+    [12,92,1.38],[170,320,1.98],[320,366,2.39],[445,389,2.91],
+    [680,362,3.52],[850,351,3.94],[1020,404,4.11],[1160,372,3.83],
+    [1320,299,3.23],[1450,206,2.35],[1500,110,1.5],[1525,8,.54]
+  ];
+  const path=new T.CatmullRomCurve3(profile.map(([a,b,c])=>new T.Vector3(a,b,c)));
+  const sections=path.getPoints(88).map(p=>p.toArray());
+  const lid=new T.PlaneGeometry(1,1,48,sections.length-1);
+  for(let j=0;j<sections.length;j++){
+    const [y,w,h]=sections[j];
+    for(let i=0;i<=48;i++){
+      const k=j*49+i, t=i/24-1, u=Math.sin(t*Math.PI/2);
+      const split=Math.max(0,1-y/195)*Math.max(0,1-Math.abs(u)*2.5);
+      const yy=y+142*split;
+      lid.attributes.position.setXYZ(k,w*u*.0087,.52+(h-.52)*Math.pow(Math.cos(t*Math.PI/2),.66),(yy-760)*.0081);
+      lid.attributes.uv.setXY(k,(512+w*u*.989)/1024,1-yy/1536);
+    }
+  }
+  lid.computeVertexNormals();
+  const shellFinish=finish(shellMap,.46,.65);
+  shellFinish.side=T.DoubleSide;
+  mesh(mouse,lid,shellFinish,0,0,0);
+  const outline=new T.Shape();
+  for(const side of [1,-1])for(const [y,w] of side===1?sections:[...sections].reverse()){
+    const x=side*w*.0087,z=(760-y)*.0081;
+    if(side===1&&y===sections[0][0])outline.moveTo(x,z);else outline.lineTo(x,z);
+  }
+  outline.closePath();
+  mesh(mouse,new T.ExtrudeGeometry(outline,{depth:.42,bevelSize:.055,bevelThickness:.07,bevelSegments:3}),rubber,0,.08,0).rotation.x=-Math.PI/2;
+  rod(mouse,rubber,[-.46,2.3,-3.28],[.46,2.3,-3.28],.92,.92,36);
+  for(const sign of [-1,1]){
+    rod(mouse,luminous("#22e058"),[sign*.37,2.3,-3.28],[sign*.4,2.3,-3.28],.93);
+    box(mouse,edge,sign*3.13,1.14,.26,.16,.38,1.6,.07);
+  }
+  for(let k=0;k<12;k++){
+    const t=k*.26;
+    box(mouse,ink,0,2.3+.92*Math.sin(t),-3.28+.92*Math.cos(t),.69,.076,.076);
+  }
+  box(mouse,satin,0,3.71,-.68,.87,.31,1.03,.09).rotation.x=-.26;
+  print(mouse,"DPI",0,3.88,-.68,.88,.54,true);
+  rod(mouse,rubber,[0,1,-4],[0,1,-6.45],.24);
+  for(const side of [-1,1]){
+    for(const z of [-3.76,3.58])box(mouse,edge,side*1.57,.025,z,1.1,.073,1.4,.035);
+    box(keys,rubber,side*21.4,.02,6.84,2.34,.067,1.04,.032);
+    box(keys,rubber,side*21.4,.02,-6.84,2.34,.067,1.04,.032);
+    box(keys,satin,side*16,.015,-7.2,3.9,.076,2.18,.036);
+    for(const x of [2.5,13,20]){
+      rod(keys,ink,[side*x,-.035,1],[side*x,.028,1],.22);
+      box(keys,edge,side*x,-.04,1,.28,.012,.064).rotation.y=.63;
+    }
+  }
+  for(const sign of [-1,1])for(const end of [-1,1])
+    box(mouse,rubber,sign*1.56,-.046,end*3.57,1.08,.155,1.32,.07);
+  box(mouse,ink,0,.013,0,1.65,.067,2.42,.03);
+  ball(mouse,glass,0,-.016,0,.45,.08,.81);
+  box(mouse,"#ab3432",0,-.112,0,.15,.01,.34);
+  rod(keys,rubber,[13.65,1.11,-9.47],[13.65,1.11,-10.41],.31,.18);
+  shadow(mouse,0,-.107,0,10,16);
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
   // individual fan blades cheap to draw without losing per-object picking.
