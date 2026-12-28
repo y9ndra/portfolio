@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import webcamPhoto from "./camera.webp";
 import { workstation } from "./workstation";
+import cubePhoto from "./puzzle.webp";
 
 import crew from "./crew.webp";
 import displayPhoto from "./display.webp";
@@ -194,6 +195,32 @@ export function buildDesk(manager:T.LoadingManager){
   ball(cam,luminous("#c6d7ed"),-.12,3.07,1.236,.064,.037,.019);
   ball(cam,luminous("#4492b9"),.12,2.71,1.236,.082,.022,.014);
   shadow(cam,0,-.04,0,15,7);
+
+  const cube=item(28,76.83,8);
+  cube.rotation.y=.77;
+  const tileMap=texture(cubePhoto.src);
+  const enamel=finish(tileMap,.45,.62);
+  const faces:[Quad|null,string][]=[
+    [null,"#f38610"],[[31,133,341,248,341,696,31,558],"#005cd9"],
+    [[355,27,667,128,345,241,37,124],"#ffdc00"],[null,"#fffce7"],
+    [[350,247,668,134,668,560,350,694],"#db1d19"],[null,"#139454"]
+  ];
+  const tileMaterials=faces.map(([q,color])=>q?enamel:new T.MeshStandardMaterial({color,roughness:.34}));
+  for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+    if(!x&&!y&&!z)continue;
+    box(cube,ink,x*1.88,y*1.88,z*1.88,1.78,1.78,1.78,.27);
+    faces.forEach(([q],face)=>{
+      const axis=Math.floor(face/2),side=face%2?-1:1;
+      if([x,y,z][axis]!==side)return;
+      const center:Point=[x*1.88,y*1.88,z*1.88];center[axis]+=side*.697;
+      const tile=box(cube,tileMaterials[face],...center,1.859,1.859,.49,.204);
+      if(axis===0)tile.rotation.y=side*Math.PI/2;
+      if(axis===1)tile.rotation.x=-side*Math.PI/2;
+      const col=axis===0?z:x,row=axis===1?z:-y;
+      if(q)project(tile.geometry,cubePhoto,q,(a,b)=>[(col+1.5+a*.40)/3,(row+1.5-b*.40)/3]);
+    });
+  }
+  shadow(cube,0,-2.82,0,11,11);
 
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
