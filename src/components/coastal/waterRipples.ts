@@ -668,6 +668,12 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
     return !artwork.extendedPoster && (mobile.matches || sceneSurface !== surface);
   }
 
+  function showCanvas(visible: boolean) {
+    // Avoid compositing the daylight poster through antialiased canvas edges.
+    still.style.opacity = visible ? "0" : "";
+    canvas.style.opacity = visible ? "1" : "0";
+  }
+
   function resize() {
     const width = sceneSurface!.clientWidth;
     const height = sceneSurface!.clientHeight;
@@ -686,7 +692,7 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
     gl!.viewport(0, 0, canvas.width, canvas.height);
     if (ready && !unavailable) {
       if (needsExtension() && !extensionReady) {
-        canvas.style.opacity = "0";
+        showCanvas(false);
         stop();
         void loadExtension().catch(contextLost);
       } else {
@@ -711,10 +717,13 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
     const frameRect = surface!.getBoundingClientRect();
     const xScale = canvas.width / Math.max(rect.width, 1);
     const yScale = canvas.height / Math.max(rect.height, 1);
-    const left = Math.max(0, Math.floor((frameRect.left - rect.left) * xScale));
-    const right = Math.min(canvas.width, Math.ceil((frameRect.right - rect.left) * xScale));
-    const top = Math.max(0, Math.floor((frameRect.top - rect.top) * yScale));
-    const bottom = Math.min(canvas.height, Math.ceil((frameRect.bottom - rect.top) * yScale));
+    // The CSS clip and the scaled WebGL buffer round fractional edges separately.
+    // Paint just past the clip so filtering can't sample the bright poster below.
+    const bleed = 2; // CSS pixels
+    const left = Math.max(0, Math.floor((frameRect.left - rect.left - bleed) * xScale));
+    const right = Math.min(canvas.width, Math.ceil((frameRect.right - rect.left + bleed) * xScale));
+    const top = Math.max(0, Math.floor((frameRect.top - rect.top - bleed) * yScale));
+    const bottom = Math.min(canvas.height, Math.ceil((frameRect.bottom - rect.top + bleed) * yScale));
     gl!.enable(gl!.SCISSOR_TEST);
     gl!.scissor(left, canvas.height - bottom, Math.max(0, right - left), Math.max(0, bottom - top));
     gl!.uniform2f(cropLocation, cropX, cropY);
@@ -740,7 +749,7 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
         leaveBanner();
       }
     }
-    if (canvas.style.opacity !== "1") canvas.style.opacity = "1";
+    if (canvas.style.opacity !== "1") showCanvas(true);
   }
   function adaptResolution(now: number) {
     if (!artwork.extendedPoster || Math.min(devicePixelRatio, pixelRatioLimit) <= 1) return false;
@@ -833,7 +842,7 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
   }
   function contextLost() {
     unavailable = true;
-    canvas.style.opacity = "0";
+    showCanvas(false);
     sync();
   }
   function upload(image: HTMLImageElement, unit: number, target: WebGLTexture) {
@@ -868,7 +877,7 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
   }
   function mobileChanged() {
     if (needsExtension() && !extensionReady) {
-      canvas.style.opacity = "0";
+      showCanvas(false);
       stop();
       void loadExtension().catch(contextLost);
     } else {
@@ -948,6 +957,7 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
     setPaused(value) { paused = value; sync(); },
     dispose() {
       disposed = true;
+      showCanvas(false);
       clearTimeout(soundPreparation);
       stop();
       sizeObserver.disconnect();
