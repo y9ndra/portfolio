@@ -1,13 +1,31 @@
 import * as T from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
+import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
 import {buildDesk} from "./model";
 import {lightStudio,recessLight} from "./lighting";
 
 type Pose={eye:T.Vector3;target:T.Vector3};
 const angles=[
   [-.18,.12],[.27,.22],[0,.5],[-.12,1.19],[-.59,.85],[-.62,.22],
-  [-.37,.25]
+  [.04,.18],[-.37,.25]
 ];
+function disposeMeshes(root:T.Object3D){
+  const materials=new Set<T.Material>();
+  const textures=new Set<T.Texture>();
+  root.traverse(m=>{
+    if(m instanceof T.Mesh){
+      m.geometry.dispose();materials.add(m.material);
+    }
+  });
+  for(const m of materials){
+    for(const t of Object.values(m))if(t instanceof T.Texture)textures.add(t);
+    m.dispose();
+  }
+  for(const t of textures){
+    t.dispose();
+    if(typeof ImageBitmap!=="undefined"&&t.image instanceof ImageBitmap)t.image.close();
+  }
+}
 export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>void,
   hover:(id:number,x:number,y:number)=>void,fail:()=>void){
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -23,16 +41,31 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   controls.panSpeed=.78;
   const manager=new T.LoadingManager();
   let loaded=false,shown=false,disposed=false,frame=0;
-  manager.onLoad=()=>{loaded=true;invalidate()};
   manager.onError=()=>{if(!disposed)fail()};
-  const {root,pieces}=buildDesk(manager);
-  recessLight(root,lights.assembled);
+  const {root,pieces,figure}=buildDesk(manager);
   scene.add(root);
-  root.updateMatrixWorld(true);
-  const bounds=pieces.map(piece=>{
+  function measure(piece:T.Group){
     const box=new T.Box3();
     for(const m of piece.children)if(!m.userData.contact)box.expandByObject(m,true);
     return {box,center:box.getCenter(new T.Vector3()),size:box.getSize(new T.Vector3())};
+  }
+  let bounds:ReturnType<typeof measure>[]=[];
+  manager.onLoad=()=>{
+    if(disposed||loaded)return;
+    root.updateMatrixWorld(true);
+    bounds=pieces.map(measure);
+    recessLight(root,lights.assembled);
+    loaded=true;
+    invalidate();
+  };
+  new GLTFLoader(manager).load("/lab/desk/luffy.glb",({scene:model})=>{
+    if(disposed){disposeMeshes(model);return}
+    // The GLB uses metres with its origin under the stand. Desk units are centimetres.
+    model.scale.setScalar(100);
+    model.traverse(node=>{
+      if(node instanceof T.Mesh)node.castShadow=node.receiveShadow=true;
+    });
+    figure.add(model);
   });
   let id=-1,custom=false;
   let saved:Pose|null=null;
@@ -134,10 +167,11 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     fade.onfinish=()=>{copy.remove();if(snapshot===copy)snapshot=null};
   }
   function view(next:number){
-    if(next===id||next>=pieces.length)return;
+    if(!loaded||next===id||next>=pieces.length)return;
     leave();
-    dissolve();cancelMomentum();
+    // Flushing orbit damping moves the camera. Remember the visible pose first.
     if(id===-1){saved=transition?.to??pose();savedCustom=custom}
+    dissolve();cancelMomentum();
     const previous=id;
     id=next;
     configure();
@@ -163,10 +197,12 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   const ray=new T.Raycaster();
   let down:{x:number;y:number}|null=null;
   function hit(e:PointerEvent){
+    if(!loaded)return -1;
     const rect=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),camera);
     const candidates=pieces.filter((_,i)=>ray.ray.intersectsBox(bounds[i].box));
-    const first=ray.intersectObjects(candidates,true)[0]?.object.parent;
+    let first:T.Object3D|null=ray.intersectObjects(candidates,true)[0]?.object??null;
+    while(first&&first.parent!==root)first=first.parent;
     return pieces.findIndex(g=>g===first);
   }
   function leave(){
@@ -214,18 +250,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     canvas.removeEventListener("pointerup",end);
     canvas.removeEventListener("pointercancel",end);
     canvas.removeEventListener("pointerleave",leave);
-    const materials=new Set<T.Material>();
-    const textures=new Set<T.Texture>();
-    root.traverse(m=>{
-      if(m instanceof T.Mesh){
-        m.geometry.dispose();materials.add(m.material);
-      }
-    });
-    for(const m of materials){
-      for(const t of Object.values(m))if(t instanceof T.Texture)textures.add(t);
-      m.dispose();
-    }
-    for(const t of textures)t.dispose();
+    disposeMeshes(root);
     lights.dispose();renderer.dispose();
   }};
 }

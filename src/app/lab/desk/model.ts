@@ -358,6 +358,9 @@ export function buildDesk(manager:T.LoadingManager){
   rod(keys,rubber,[13.65,1.11,-9.47],[13.65,1.11,-10.41],.31,.18);
   shadow(mouse,0,-.107,0,10,16);
   cabinet(kit);
+  const figure=item(-29,74,8);
+  figure.rotation.y=.1;
+  shadow(figure,0,.025,.18,15,12);
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
   // individual fan blades cheap to draw without losing per-object picking.
@@ -386,5 +389,5 @@ export function buildDesk(manager:T.LoadingManager){
       geos.forEach(g=>g.dispose());
     }
   }
-  return {root,pieces};
+  return {root,pieces,figure};
 }

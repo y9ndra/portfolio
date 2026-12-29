@@ -13,6 +13,7 @@ const objects=[
   {label:"Keyboard",brand:"Ant Esports",name:"KM540 keyboard",line:"Full layout, rainbow backlighting and a wrist rest on the sliding tray.",size:"47 × 19 × 2.7 cm"},
   {label:"Mouse",brand:"Ant Esports",name:"KM540 mouse",line:"Wired optical mouse with four sensitivity settings from 800 to 3,200 DPI.",size:"7 × 12.5 × 4 cm"},
   {label:"Cabinet",brand:"Ant Esports",name:"Black cabinet",line:"Three illuminated fans behind a mesh front, tucked into the bottom left of the desk.",size:"20 × 40 × 45 cm"},
+  {label:"Luffy",brand:"One Piece",name:"Monkey D. Luffy",line:"My Luffy figurine, straw hat in hand.",size:"17.9 cm tall including the base"},
   {label:"Desk",brand:"Furniture",name:"Computer desk",line:"Grey crosshatch laminate, a sliding keyboard tray and an open lower shelf on casters.",size:"80 × 45 × 74 cm"},
 ];
 
@@ -38,7 +39,7 @@ function Model({active,pick}:{active:number;pick:(id:number)=>void}){
         el.style.top=Math.max(6,y-40)+"px";
       },()=>{
         failed=true;
-        if(!cancelled)setStatus("A texture failed to load. Reload to try again.");
+        if(!cancelled)setStatus("A desk asset failed to load. Reload to try again.");
       });
     }).catch(()=>{
       if(!cancelled)setStatus("3D could not start. Check WebGL 2 support and reload.");
