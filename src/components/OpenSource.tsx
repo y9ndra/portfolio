@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Medal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { OPEN_SOURCE } from "@/data/portfolio";
@@ -142,7 +143,7 @@ interface OrgCardProps {
   delay: string;
   /** where the detail page's back button should return to */
   backUrl: string;
-  /** home page: counts only, no "worked on" tags */
+  /** Home page omits the "worked on" tags. */
   compact?: boolean;
 }
 
@@ -176,7 +177,7 @@ export function OrgCard({ meta, stats, go, delay, backUrl, compact = false }: Or
       data-delay={delay}
       role="link"
       tabIndex={0}
-      aria-label={`${meta.name}: view pull requests`}
+      aria-label={`${meta.name}: view pull requests${meta.releases?.length ? " and release recognition" : ""}`}
       onClick={onClick}
       onKeyDown={onKey}
     >
@@ -221,6 +222,13 @@ export function OrgCard({ meta, stats, go, delay, backUrl, compact = false }: Or
           </div>
         )}
       </div>
+
+      {compact && !!meta.releases?.length && (
+        <span className="oss-credit">
+          <Medal size={14} aria-hidden />
+          Credited in {meta.releases.length} official {meta.releases.length === 1 ? "release" : "releases"}
+        </span>
+      )}
 
       {/* the whole card opens the org page; this just hints at it */}
       <span className="oss-card-arrow" aria-hidden="true"><ArrowRight /></span>

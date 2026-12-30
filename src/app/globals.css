@@ -6117,6 +6117,16 @@ main,
   border-top: 1px dashed var(--border);
 }
 .oss-card-row .oss-stats { padding-top: 0; border-top: 0; }
+.oss-credit, .oss-timeline { --release-gold: #e0b975; }
+[data-theme='light'] :is(.oss-credit, .oss-timeline) { --release-gold: #936117; }
+.oss-credit {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--t2);
+  font-size: .81rem;
+}
+.oss-credit svg { color: var(--release-gold); flex: none; }
 .oss-card-tags { justify-content: flex-end; margin-left: auto; }
 .oss-card:focus-visible {
   outline: 1px dashed var(--border-h);
