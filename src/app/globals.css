@@ -6434,6 +6434,44 @@ main,
   border-top: none;
   padding-top: 0.65rem;
 }
+.oss-timeline { list-style: none; }
+.oss-timeline li { position: relative; }
+.oss-timeline li:not(:last-child) { padding-bottom: 1.45rem; }
+.oss-timeline li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 5px;
+  width: 1px;
+  height: 100%;
+  background: var(--border-h);
+}
+.oss-timeline li > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .45rem .8rem;
+  padding-left: 1.65rem;
+  color: var(--t1);
+}
+.oss-timeline li > div::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--t2);
+  background: var(--bg);
+}
+.oss-timeline li:first-child a::before {
+  background: var(--release-gold);
+  border-color: var(--release-gold);
+}
+.oss-timeline small { font: 11px var(--font-mono); letter-spacing: .04em; color: var(--t2); }
+.oss-timeline p { grid-column: 1 / -1; font-size: .9rem; line-height: 1.6; color: var(--t2); }
 /* "Pull Requests" pill, dashed rule, then All / Merged / Open chips at the right */
 .oss-pr-head {
   gap: 1rem;
