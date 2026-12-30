@@ -14,6 +14,11 @@ import { HOME_POSITION_KEY, isHomeReturnNavigation, readHomePosition, type HomeP
 let homeVisitedInDocument = false;
 let lastHomePosition: HomePosition | null = null;
 
+// A cached home route can retain an earlier fragment before the latest destination.
+function homeSection() {
+  return window.location.hash.split("#").at(-1) ?? "";
+}
+
 function saveHomePosition() {
   try { if (lastHomePosition) sessionStorage.setItem(HOME_POSITION_KEY, JSON.stringify(lastHomePosition)); } catch { /* Storage is optional. */ }
 }
@@ -38,10 +43,15 @@ export default function Ocean() {
   // The expanded banner hides the rest of the document. Mount the settled
   // layout before paint so the browser never displays the top on return.
   useLayoutEffect(() => {
-    if (!homeVisitedInDocument && !isHomeReturnNavigation()) return;
-    const saved = lastHomePosition ?? readHomePosition();
-    if (!saved || (saved.section !== "beyond-code" && saved.section !== "blog") ||
-        (location.hash && location.hash !== "#" + saved.section)) return;
+    const hash = homeSection();
+    if (hash !== "about" && !homeVisitedInDocument && !isHomeReturnNavigation()) return;
+    // About always starts at the top, even when a previous section was saved.
+    const saved: HomePosition | null = hash === "about"
+      ? { section: "about", top: 0 }
+      : lastHomePosition ?? readHomePosition();
+    if (!saved || !saved.section ||
+        (hash !== "about" && saved.section !== "beyond-code" && saved.section !== "blog") ||
+        (hash && hash !== saved.section)) return;
 
     const section = document.getElementById(saved.section);
     const main = stage.current?.closest("main");
@@ -64,6 +74,10 @@ export default function Ocean() {
       if (Math.abs(delta) > .5) window.scrollBy({ top: delta, behavior: "instant" });
     };
     sectionReturn.current = alignSection;
+    if (hash === "about") {
+      const frame = requestAnimationFrame(() => setRestoring(false));
+      return () => cancelAnimationFrame(frame);
+    }
     const observer = new ResizeObserver(alignSection);
     observer.observe(main);
     // A section above the target can resize while the total page height stays fixed.
@@ -114,6 +128,7 @@ export default function Ocean() {
       setRestoring(false);
     };
     const frame = requestAnimationFrame(() => {
+      const hash = homeSection();
       const returning = homeVisitedInDocument || isHomeReturnNavigation();
       homeVisitedInDocument = true;
       if (returning && !lastHomePosition) lastHomePosition = readHomePosition();
@@ -125,7 +140,6 @@ export default function Ocean() {
       if (returning || window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) setIntro("done");
       else setIntro("playing");
 
-      const hash = window.location.hash.slice(1);
       const saved = returning && lastHomePosition && (!hash || hash === lastHomePosition.section) ? lastHomePosition : null;
       if (saved) {
         setRestoring(true);
