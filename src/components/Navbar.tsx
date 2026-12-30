@@ -307,7 +307,7 @@ export default function Navbar() {
         document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
       }
     } else {
-      router.push(`/#${id}`, { scroll: id !== "beyond-code" });
+      router.push(`/#${id}`, { scroll: id !== "about" && id !== "beyond-code" });
     }
   };
 
