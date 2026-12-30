@@ -123,6 +123,25 @@ export default async function OpenSourceOrgPage({ params }: PageProps) {
         </div>
 
         <div className="wrap">
+          {!!meta.releases?.length && (
+            <section className="a2" aria-labelledby="release-recognition">
+              <div className="section-head oss-pr-head">
+                <h2 className="section-title" id="release-recognition">Release Recognition</h2>
+                <span className="oss-section-rule" aria-hidden="true" />
+              </div>
+              <ol className="oss-timeline">
+                {meta.releases.map(({ version, date, summary }) => (
+                  <li key={version}>
+                    <div>
+                      <strong>{version}</strong>
+                      <small>{date}</small>
+                      <p>{summary}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
           {prs === null ? (
             <div className="oss-pr-empty corner-box a2">
               Couldn&rsquo;t load pull requests from GitHub right now.{" "}
