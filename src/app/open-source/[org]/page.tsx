@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { fetchOrgPRs, ossMeta, OSS_USER, type OssPR } from "@/lib/github-oss";
@@ -126,13 +127,14 @@ export default async function OpenSourceOrgPage({ params }: PageProps) {
                 <span className="oss-section-rule" aria-hidden="true" />
               </div>
               <ol className="oss-timeline">
-                {meta.releases.map(({ version, date, summary }) => (
+                {meta.releases.map(({ version, date, summary, url }) => (
                   <li key={version}>
-                    <div>
-                      <strong>{version}</strong>
+                    <a href={url} target="_blank" rel="noopener noreferrer">
+                      <strong><span className="sr-only">View {meta.name} desktop changelog for </span>{version}</strong>
                       <small>{date}</small>
+                      <ArrowUpRight size={14} aria-hidden />
                       <p>{summary}</p>
-                    </div>
+                    </a>
                   </li>
                 ))}
               </ol>
