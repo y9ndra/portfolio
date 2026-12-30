@@ -230,6 +230,20 @@ export const OPEN_SOURCE = [
     tagline: "End-to-end encrypted photos and 2FA · open source",
     url: "https://ente.io",
     areas: ["Go server", "Web · photos", "Desktop"],
+    releases: [
+      {
+        version: "v2.0.1",
+        date: "Dec 2026",
+        summary: "Fixed stale participant details in the sharing drawer and added arrow-key shortcuts for video volume.",
+        url: "https://github.com/ente/ente/blob/main/docs/docs/photos/changelog.md#v201-desktop---dec-2026",
+      },
+      {
+        version: "v2.0.0",
+        date: "Nov 2026",
+        summary: "Localized dates and times, restored off-screen windows after monitor changes, and fixed search suggestions for Sunday and midnight.",
+        url: "https://github.com/ente/ente/blob/main/docs/docs/photos/changelog.md#v200-desktop---nov-2026",
+      },
+    ],
   },
   {
     org: "heyform",
