@@ -1,6 +1,9 @@
 import { createWildlifeDraw } from "./inletWildlife";
 import { createBannerSounds } from "./bannerSounds";
 import wildlifeAtlas from "../../../public/assets/water/inlet-motion.webp";
+import { inletLighting } from "./inletLighting";
+import pocketInlet from "./inlet-pocket.webp";
+import wideInlet from "./inlet-wide.webp";
 
 const atlasSize = "vec2(512., 1024.)";
 const extendedHeight = 45 / 32;
@@ -513,44 +516,95 @@ export function localSceneHour() {
   return now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
 }
 
+const artwork = { lighting: inletLighting, extendedPoster: true };
+
+function prepareScene() {
+  const canvas = document.createElement("canvas");
+  canvas.className = "water-ripples";
+  canvas.setAttribute("aria-hidden", "true");
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, premultipliedAlpha: false });
+  const program = gl?.createProgram();
+  if (!gl || !program) return;
+
+  const atlasImage = new Image();
+  atlasImage.src = wildlifeAtlas.src;
+  const mask = new Image();
+  mask.src = "/assets/water/inlet-sky.png";
+  const decoded = Promise.all([atlasImage.decode(), mask.decode()]).then(() => true, () => false);
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource(artwork)], [gl.FRAGMENT_SHADER, fragmentSource(artwork)]] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) { gl.deleteProgram(program); return; }
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    gl.deleteShader(shader);
+  }
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  gl.linkProgram(program);
+  gl.flush();
+  return { canvas, gl, program, parallel, atlasImage, mask, decoded };
+}
+
+let pendingScene: ReturnType<typeof prepareScene>;
+
+export function prepareOcean() {
+  if (pendingScene || location.pathname === "/") return;
+  const poster = new Image();
+  poster.src = matchMedia("(max-width: 600px)").matches ? pocketInlet.src : wideInlet.src;
+  void poster.decode().catch(() => {});
+  const scene = prepareScene();
+  if (!scene) return;
+  pendingScene = scene;
+  // Release speculative work if the visitor stays on the current page.
+  window.setTimeout(() => {
+    if (pendingScene !== scene) return;
+    pendingScene = undefined;
+    scene.gl.deleteProgram(scene.program);
+    scene.gl.getExtension("WEBGL_lose_context")?.loseContext();
+  }, 15000);
+}
+
 /** Animates the water and marine life in the split-view illustration. */
 type WaterScene = { refresh: () => void; setPaused: (paused: boolean) => void; dispose: () => void };
 
-export function attachWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElement, onState: (playing: boolean, available: boolean) => void, getSunHour?: () => number, startPaused = false, artwork: SceneArtwork = {}): WaterScene {
+export function attachWaterRipples(still: HTMLImageElement, surface: HTMLDivElement, onState: (playing: boolean, available: boolean) => void, getSunHour?: () => number, startPaused = false): WaterScene {
   let disposed = false;
   let paused = startPaused;
   let scene: WaterScene | undefined;
-  let frame = requestAnimationFrame(() => {
-    // Let the welcome character paint before preparing the graphics program.
-    frame = requestAnimationFrame(() => {
-      void setupWaterRipples(still, canvas, onState, getSunHour, () => disposed, paused, artwork).then(result => {
-        if (disposed) result?.dispose();
-        else { scene = result; scene?.setPaused(paused); }
-      }).catch(() => { if (!disposed) onState(false, false); });
-    });
-  });
+  let canvas: HTMLCanvasElement | undefined;
+  let frame = 0;
+  function start() {
+    const prepared = pendingScene ?? prepareScene();
+    pendingScene = undefined;
+    if (!prepared) { onState(false, false); return; }
+    canvas = prepared.canvas;
+    surface.appendChild(canvas);
+    void setupWaterRipples(still, prepared, onState, getSunHour, () => disposed, paused).then(result => {
+      if (disposed) result?.dispose();
+      else { scene = result; scene?.setPaused(paused); }
+    }).catch(() => { if (!disposed) onState(false, false); });
+  }
+  // Only the welcome screen needs a paint before graphics setup.
+  if (pendingScene || !paused) start();
+  else frame = requestAnimationFrame(() => { frame = requestAnimationFrame(start); });
   return {
     refresh() { scene?.refresh(); },
     setPaused(value) { paused = value; scene?.setPaused(value); },
-    dispose() { disposed = true; cancelAnimationFrame(frame); scene?.dispose(); },
+    dispose() { disposed = true; cancelAnimationFrame(frame); scene?.dispose(); canvas?.remove(); },
   };
 }
 
-async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElement, onState: (playing: boolean, available: boolean) => void, getSunHour: (() => number) | undefined, isCancelled: () => boolean, startPaused: boolean, artwork: SceneArtwork): Promise<WaterScene | undefined> {
+async function setupWaterRipples(still: HTMLImageElement, prepared: NonNullable<ReturnType<typeof prepareScene>>, onState: (playing: boolean, available: boolean) => void, getSunHour: (() => number) | undefined, isCancelled: () => boolean, startPaused: boolean): Promise<WaterScene | undefined> {
+  const { canvas, gl, program, parallel, atlasImage, mask, decoded } = prepared;
   const sceneSurface = canvas.parentElement;
   const surface = canvas.closest<HTMLElement>(".water-frame");
-  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, premultipliedAlpha: false });
-  if (!surface || !sceneSurface || !gl) { onState(false, false); return; }
-
-  const shaders: WebGLShader[] = [];
-  const program = gl.createProgram();
+  if (!surface || !sceneSurface) { gl.deleteProgram(program); onState(false, false); return; }
   const buffer = gl.createBuffer();
   const texture = gl.createTexture();
   const atlasTexture = gl.createTexture();
   const extensionTexture = gl.createTexture();
   const maskTexture = artwork.lighting ? gl.createTexture() : null;
   const release = () => {
-    shaders.forEach((shader) => gl.deleteShader(shader));
     gl.deleteProgram(program);
     gl.deleteBuffer(buffer);
     gl.deleteTexture(texture);
@@ -560,16 +614,6 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
   };
   const fail = () => { release(); onState(false, false); };
   if (!program || !buffer || !texture || !atlasTexture || !extensionTexture || (artwork.lighting && !maskTexture)) { fail(); return; }
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource(artwork)], [gl.FRAGMENT_SHADER, fragmentSource(artwork)]] as const) {
-    const shader = gl.createShader(type);
-    if (!shader) { fail(); return; }
-    shaders.push(shader);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  const parallel = gl.getExtension("KHR_parallel_shader_compile");
-  gl.linkProgram(program);
   if (parallel) {
     while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
       await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
@@ -626,7 +670,6 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
   const sounds = createBannerSounds();
   const playGull = () => sounds.play("gull");
   const playFish = () => sounds.play("fish");
-  const atlasImage = new Image();
   const extensionImage = new Image();
   const cropLocation = gl.getUniformLocation(program, "crop");
   const viewHeightLocation = gl.getUniformLocation(program, "viewHeight");
@@ -910,9 +953,7 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
   }
   async function load() {
     try {
-      const mask = maskTexture ? new Image() : null;
-      if (mask) mask.src = "/assets/water/inlet-sky.png";
-      await Promise.all([atlasImage.decode(), mask?.decode()]);
+      if (!await decoded) { if (!disposed) contextLost(); return; }
       if (disposed || unavailable) return;
       if (mask && maskTexture) {
         upload(mask, gl!.TEXTURE3, maskTexture);
@@ -949,8 +990,6 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
   motion.addEventListener("change", sync);
   mobile.addEventListener("change", mobileChanged);
   canvas.addEventListener("webglcontextlost", contextLost);
-  atlasImage.addEventListener("error", contextLost);
-  atlasImage.src = wildlifeAtlas.src;
   void load();
   return {
     refresh() { if (ready && !unavailable && (!needsExtension() || extensionReady)) render(); },
@@ -974,7 +1013,6 @@ async function setupWaterRipples(still: HTMLImageElement, canvas: HTMLCanvasElem
       motion.removeEventListener("change", sync);
       mobile.removeEventListener("change", mobileChanged);
       canvas.removeEventListener("webglcontextlost", contextLost);
-      atlasImage.removeEventListener("error", contextLost);
       sounds.dispose();
       release();
     },

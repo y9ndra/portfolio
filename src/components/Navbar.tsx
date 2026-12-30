@@ -292,6 +292,12 @@ export default function Navbar() {
     };
   }, []);
 
+  function prepareHome() {
+    if (isHome || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    router.prefetch("/");
+    void import("./coastal/waterRipples").then(({ prepareOcean }) => prepareOcean()).catch(() => {});
+  }
+
   const go = (id: string) => {
     setActive(id);
     ignoreScroll.current = true;
@@ -459,6 +465,8 @@ export default function Navbar() {
                   setIsOpen(false);
                 }}
                 aria-label={link.label}
+                onFocus={link.id === "about" ? prepareHome : undefined}
+                onPointerEnter={link.id === "about" ? prepareHome : undefined}
               >
                 <link.icon size={17} />
               </button>
@@ -577,6 +585,7 @@ export default function Navbar() {
               className="pill-segment-btn segment-left"
               onClick={() => {
                 userInteracted.current = true;
+                prepareHome();
                 setMenuMode("main");
                 setIsOpen(true);
               }}
@@ -650,6 +659,7 @@ export default function Navbar() {
               if (isOpen) {
                 setIsOpen(false);
               } else {
+                prepareHome();
                 setMenuMode("main");
                 setIsOpen(true);
               }

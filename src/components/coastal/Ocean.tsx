@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, Maximize2, Minimize2 } from "lucide-react";
 import { attachWaterRipples, localSceneHour } from "./waterRipples";
-import { inletLighting } from "./inletLighting";
 import pocketInlet from "./inlet-pocket.webp";
 import wideInlet from "./inlet-wide.webp";
 import WelcomeEntry from "./WelcomeEntry";
@@ -27,7 +26,7 @@ export default function Ocean() {
   const stage = useRef<HTMLElement>(null);
   const wheelUntil = useRef(-Infinity);
   const still = useRef<HTMLImageElement>(null);
-  const ripples = useRef<HTMLCanvasElement>(null);
+  const ripples = useRef<HTMLDivElement>(null);
   const waterScene = useRef<ReturnType<typeof attachWaterRipples> | null>(null);
   const [sceneReady, setSceneReady] = useState(false);
   const [introFinished, setIntroFinished] = useState(false);
@@ -228,7 +227,7 @@ export default function Ocean() {
     const water = attachWaterRipples(image, ripples.current, (active, available) => {
       if (active) setSceneReady(true);
       else if (!available) fallback();
-    }, localSceneHour, true, { lighting: inletLighting, extendedPoster: true });
+    }, localSceneHour, homeSection() !== "about");
     waterScene.current = water;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || connection?.saveData) fallback();
@@ -372,7 +371,7 @@ export default function Ocean() {
         onContextMenu={(event) => event.preventDefault()}
         onDragStart={(event) => event.preventDefault()}
       >
-        <div className="water-scene">
+        <div ref={ripples} className="water-scene">
           <picture>
           <source media="(max-width: 600px)" srcSet={pocketInlet.src} />
           <Image
@@ -381,11 +380,11 @@ export default function Ocean() {
             draggable={false}
             src={wideInlet}
             alt="Gulls fly past wind-bent pines and a lighthouse. Beneath the waves, a school of silver fish swims between stands of kelp."
-            preload
+            loading="eager"
+            fetchPriority="high"
             unoptimized
           />
           </picture>
-          <canvas ref={ripples} className="water-ripples" aria-hidden="true" />
         </div>
         <div className="water-controls">
           <div>
