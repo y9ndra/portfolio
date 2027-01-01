@@ -109,7 +109,7 @@ export function buildDesk(manager:T.LoadingManager){
       position.setZ(i,rise(position.getX(i)));
       if(mode==="panel")continue;
       const u=uv.getX(i),v=1-uv.getY(i),bow=4*u*(1-u);
-      const top=mode==="chin"?446-8*u-5*bow:416-6*u-7*bow;
+      const top=mode==="chin"?446-8*u-5*bow:418-6*u-4*bow;
       const bottom=mode==="chin"?464-10*u-6*bow:442-8*u-4*bow;
       uv.setXY(i,(40+637*u)/displayPhoto.width,1-T.MathUtils.lerp(top,bottom,v)/displayPhoto.height);
     }
@@ -120,11 +120,14 @@ export function buildDesk(manager:T.LoadingManager){
   for(let i=0;i<pos.count;i++)pos.setZ(i,pos.getZ(i)+rise(pos.getX(i)));
   body.computeVertexNormals();mesh(monitor,body,ink,0,24,0);
   const displayMap=texture(displayPhoto.src);
-  const lcd=texture(crew.src);
   const screen=(map:T.Texture,intensity:number)=>new T.MeshPhysicalMaterial({
     color:0x0b1016,emissive:0xd4edff,emissiveMap:map,emissiveIntensity:intensity,roughness:.36,clearcoat:.24,clearcoatRoughness:.21,
   });
-  curved(53.35,28.38,25.15,1.18,screen(lcd,.95),"panel");
+  const wallpaper=texture(crew.src);
+  // Keep the top of the 16:9 wallpaper visible above the taskbar.
+  wallpaper.repeat.y=28.38*crew.width/(53.35*crew.height);
+  wallpaper.offset.y=1-wallpaper.repeat.y;
+  curved(53.35,28.38,25.15,1.18,screen(wallpaper,.95),"panel");
   curved(53.35,1.62,10.16,1.18,screen(displayMap,.82),"bar");
   curved(54.3,1.17,8.71,1.19,finish(displayMap,.38),"chin");
   ball(monitor,luminous("#4aaaff"),25.1,8.6,rise(25.1)+1.26,.1);
