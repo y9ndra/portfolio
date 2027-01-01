@@ -35,7 +35,23 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(38.5,1,.1,820);
   const controls=new OrbitControls(camera,canvas);
-  const lights=lightStudio(scene,renderer);
+  const manager=new T.LoadingManager();
+  let loaded=false,shown=false,disposed=false,frame=0;
+  manager.onError=()=>{if(!disposed)fail()};
+  const figureLoader=new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+  figureLoader.load("/assets/desk/luffy.glb",({scene:model})=>{
+    if(disposed){disposeMeshes(model);return}
+    // The GLB uses metres with its origin under the stand. Desk units are centimetres.
+    model.scale.setScalar(100);
+    model.traverse(node=>{
+      if(node instanceof T.Mesh)node.castShadow=node.receiveShadow=true;
+    });
+    recessLight(model,lights.assembled);
+    figure.add(model);
+  });
+  const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory;
+  const constrained=(memory!==undefined&&memory<=4)||navigator.hardwareConcurrency<=4;
+  const lights=lightStudio(scene,renderer,constrained);
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableDamping=!reduce.matches;
   controls.dampingFactor=.14;
@@ -43,9 +59,6 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   controls.zoomSpeed=.85;
   // Keep the orbit pivot fixed during mouse drags and two-finger gestures.
   controls.enablePan=false;
-  const manager=new T.LoadingManager();
-  let loaded=false,shown=false,disposed=false,frame=0;
-  manager.onError=()=>{if(!disposed)fail()};
   const model=buildDesk(manager);
   const {root,pieces,figure,wood,finishes,desk,cube,mouse}=model;
   // Linear multipliers temper the red in the walnut under the warm key light.
@@ -84,28 +97,24 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     box.min.z+=dz;box.max.z+=dz;center.z+=dz;
   },()=>{renderer.shadowMap.needsUpdate=true});
   let inView=true,fanTimer=0;
+  function syncVisibility(){
+    clearTimeout(fanTimer);
+    if(inView&&!document.hidden)invalidate();
+    else { cancelAnimationFrame(frame); frame=0; }
+  }
+  document.addEventListener("visibilitychange",syncVisibility);
   const visibility=new IntersectionObserver(([entry])=>{
     inView=entry.isIntersecting;
-    if(inView)invalidate();
+    syncVisibility();
   });
   visibility.observe(canvas);
   manager.onLoad=()=>{
     if(disposed||loaded)return;
     root.updateMatrixWorld(true);
     bounds=pieces.map(measure);
-    recessLight(root,lights.assembled);
     loaded=true;
     invalidate();
   };
-  new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).load("/assets/desk/luffy.glb",({scene:model})=>{
-    if(disposed){disposeMeshes(model);return}
-    // The GLB uses metres with its origin under the stand. Desk units are centimetres.
-    model.scale.setScalar(100);
-    model.traverse(node=>{
-      if(node instanceof T.Mesh)node.castShadow=node.receiveShadow=true;
-    });
-    figure.add(model);
-  });
   let id=-1,custom=false;
   let saved:Pose|null=null;
   let savedCustom=false;
@@ -160,7 +169,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     camera.far=far;
     camera.updateProjectionMatrix();
   }
-  function invalidate(){if(!disposed&&!frame)frame=requestAnimationFrame(draw)}
+  function invalidate(){if(!disposed&&inView&&!document.hidden&&!frame)frame=requestAnimationFrame(draw)}
   function draw(now:number){
     frame=0;
     clearTimeout(fanTimer);
@@ -199,7 +208,9 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
-    renderer.setPixelRatio(Math.min(2.5,Math.max(1.65,devicePixelRatio),2200/Math.max(w,h)));
+    // Avoid supersampling past native resolution on low-memory devices.
+    const ratio=constrained?Math.min(2.5,devicePixelRatio):Math.min(2.5,Math.max(1.65,devicePixelRatio));
+    renderer.setPixelRatio(Math.min(ratio,2200/Math.max(w,h)));
     renderer.setSize(w,h,false);
     camera.aspect=w/h;camera.updateProjectionMatrix();
     if(id>=0&&saved&&!savedCustom)saved=fit(-1);
@@ -384,6 +395,9 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   }
   const watcher=new ResizeObserver(resize);
   watcher.observe(canvas);resize();configure();
+  // Queue the desk shaders while the figurine and textures are decoding.
+  recessLight(root,lights.assembled);
+  renderer.compile(scene,camera);
   controls.addEventListener("change",invalidate);
   controls.addEventListener("start",leave);
   controls.addEventListener("end",()=>{
@@ -402,6 +416,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   return {view,reset,setFinish,act(action:DeskAction){cancelInput();motion.act(action)},dispose(){
     disposed=true;cancelAnimationFrame(frame);watcher.disconnect();
     clearTimeout(fanTimer);visibility.disconnect();motion.dispose();
+    document.removeEventListener("visibilitychange",syncVisibility);
     snapshot?.remove();controls.dispose();
     canvas.removeEventListener("pointerdown",start,true);
     canvas.removeEventListener("wheel",scroll,true);

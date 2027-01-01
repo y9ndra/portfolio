@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
-export function lightStudio(scene:T.Scene,renderer:T.WebGLRenderer){
+export function lightStudio(scene:T.Scene,renderer:T.WebGLRenderer,constrained:boolean){
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping;
   renderer.toneMappingExposure=1.05;
@@ -18,9 +18,11 @@ export function lightStudio(scene:T.Scene,renderer:T.WebGLRenderer){
   edge.position.set(65,36,-65);
   scene.add(key,key.target,fill,edge,bounce);
   key.castShadow=true;
-  key.shadow.mapSize.set(2048,2048);
+  // Keep the same projected penumbra when the device cannot use a large map.
+  const size=constrained?1536:2048;
+  key.shadow.mapSize.set(size,size);
   key.shadow.bias=-.00008;
-  key.shadow.radius=15;
+  key.shadow.radius=15*size/2048;
   key.shadow.blurSamples=16;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=T.VSMShadowMap;
