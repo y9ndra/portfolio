@@ -399,7 +399,7 @@ export function buildDesk(manager:T.LoadingManager){
     const batches=new Map<T.Material,T.BufferGeometry[]>();
     obj.traverse(m=>{
       if(!(m instanceof T.Mesh))return;
-      const geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry;
+      const geo=m.geometry;
       geo.applyMatrix4(new T.Matrix4().multiplyMatrices(inverse,m.matrixWorld));
 
       if(!batches.has(m.material))batches.set(m.material,[]);
@@ -407,7 +407,12 @@ export function buildDesk(manager:T.LoadingManager){
     });
     obj.clear();
     for(const [mat,geos] of batches){
-      const geometry=mergeGeometries(geos);
+      // Preserve shared vertices for indexed batches, especially the cushions
+      // and curved display. Only mixed batches need a common representation.
+      const mixed=geos.some(g=>!!g.index!==!!geos[0].index);
+      const geometry=geos.length===1?geos[0]:mergeGeometries(
+        mixed?geos.map(g=>g.index?g.toNonIndexed():g):geos
+      );
       geometry.computeBoundingBox();
       const part=mesh(obj,geometry,mat,0,0,0);
       if(mat instanceof T.MeshBasicMaterial && mat.transparent){part.raycast=()=>{};part.userData.contact=true;}
@@ -415,7 +420,7 @@ export function buildDesk(manager:T.LoadingManager){
         part.castShadow=!mat.transparent;
         part.receiveShadow=true;
       }
-      geos.forEach(g=>g.dispose());
+      if(geos.length>1)geos.forEach(g=>g.dispose());
     }
   }
   for(const {parent,part} of kit.joints)parent.add(part);
