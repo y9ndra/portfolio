@@ -1,6 +1,6 @@
 import * as T from "three";
 import type {Kit} from "./model";
-import walnut from "../../../components/games/walnut-unit.webp";
+import walnut from "@/components/games/walnut-unit.webp";
 
 // Texture frequencies are in cm so that end panels and edge banding read at the same scale.
 function weave({paint}:Kit){

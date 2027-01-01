@@ -96,7 +96,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     loaded=true;
     invalidate();
   };
-  new GLTFLoader(manager).load("/lab/desk/luffy.glb",({scene:model})=>{
+  new GLTFLoader(manager).load("/assets/desk/luffy.glb",({scene:model})=>{
     if(disposed){disposeMeshes(model);return}
     // The GLB uses metres with its origin under the stand. Desk units are centimetres.
     model.scale.setScalar(100);
