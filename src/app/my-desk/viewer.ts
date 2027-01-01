@@ -1,6 +1,7 @@
 import * as T from "three";
 import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import {buildDesk} from "./model";
 import {lightStudio,recessLight} from "./lighting";
 import {deskMotion,type DeskAction,type DeskState} from "./motion";
@@ -96,7 +97,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     loaded=true;
     invalidate();
   };
-  new GLTFLoader(manager).load("/assets/desk/luffy.glb",({scene:model})=>{
+  new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).load("/assets/desk/luffy.glb",({scene:model})=>{
     if(disposed){disposeMeshes(model);return}
     // The GLB uses metres with its origin under the stand. Desk units are centimetres.
     model.scale.setScalar(100);
