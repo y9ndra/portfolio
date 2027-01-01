@@ -1,22 +1,7 @@
 import * as T from "three";
 import type {Kit} from "./model";
 import walnut from "@/components/games/walnut-unit.webp";
-
-// Texture frequencies are in cm so that end panels and edge banding read at the same scale.
-function weave({paint}:Kit){
-  let seed=771;
-  const random=()=> (seed=seed*16807%2147483647)/2147483647;
-  const cloth=paint(768,768,c=>{
-    c.fillStyle="#939497"; c.fillRect(0,0,768,768);
-    for(let i=0;i<54000;i++){
-      const l=2+random()**2*74;
-      c.fillStyle=random()>.5?"#11121b28":"#fdfbf832";
-      c.fillRect(random()*768,random()*768,i%2?1:l,i%2?l:1);
-    }
-  });
-  cloth.wrapS=cloth.wrapT=T.RepeatWrapping;cloth.anisotropy=8;
-  return cloth;
-}
+import weave from "./weave.webp";
 
 export function workstation(kit:Kit){
   const {root,group,box,rod,shadow,mesh,paint,metal,ink,satin,rubber}=kit;
@@ -24,7 +9,9 @@ export function workstation(kit:Kit){
   const tray=kit.joint(g);
   const grain=kit.texture(walnut.src);
   grain.anisotropy=8;
-  const grey=weave(kit);
+  const grey=kit.texture(weave.src);
+  grey.wrapS=grey.wrapT=T.RepeatWrapping;
+  grey.anisotropy=8;
   grey.channel=1;
   const finishes={
     grey:{map:grey,bumpMap:grey,bumpScale:.026,roughness:.62},
