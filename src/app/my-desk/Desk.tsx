@@ -2,6 +2,22 @@
 
 import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
+import Image from "next/image";
+import {preload} from "react-dom";
+import preview from "./desk-preview.webp";
+import compactPreview from "./desk-preview-mobile.webp";
+import board from "./board.webp";
+import webcam from "./camera.webp";
+import crew from "./crew.webp";
+import display from "./display.webp";
+import mouse from "./mouse.webp";
+import puzzle from "./puzzle.webp";
+import walnut from "@/components/games/walnut-unit.webp";
+import grille from "./grille.webp";
+import meshSkin from "./mesh.webp";
+import vents from "./vents.webp";
+import exhaust from "./exhaust.webp";
+import weave from "./weave.webp";
 import {ArrowLeft, ArrowRight, Fan, Moon, PanelBottomClose, PanelBottomOpen, RotateCcw, RotateCw, Sun, Undo2, X} from "lucide-react";
 import type {mount} from "./viewer";
 import type {DeskState} from "./motion";
@@ -19,7 +35,14 @@ const objects=[
   {label:"Headset",brand:"Cosmic Byte",name:"GS430 headset",line:"My over-ear headphones with a flexible boom mic and blue lighting behind the grilles.",size:"22 cm tall"},
 ];
 
+// Start fetching the viewer during route evaluation, before hydration finishes.
+const viewerModule=typeof window==="undefined"?null:import("./viewer").catch(()=>null);
+
 function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boolean}){
+  preload("/assets/desk/luffy.glb",{as:"fetch",crossOrigin:"anonymous"});
+  for(const image of [board,webcam,crew,display,mouse,puzzle,walnut,grille,meshSkin,vents,exhaust,weave]){
+    preload(image.src,{as:"image",crossOrigin:"anonymous"});
+  }
   const [status,setStatus]=useState("Loading 3D…");
   const [state,update]=useState<DeskState|null>(null);
   const [finish,setFinish]=useState<"grey"|"walnut">("grey");
@@ -31,9 +54,10 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
   useEffect(()=>{
     let cancelled=false;
     let failed=false;
-    import("./viewer").then(({mount})=>{
+    viewerModule?.then(module=>{
       if(cancelled||!canvas.current)return;
-      viewer.current=mount(canvas.current,pick,()=>{
+      if(!module)throw new Error("Desk viewer unavailable");
+      viewer.current=module.mount(canvas.current,pick,()=>{
         if(!cancelled&&!failed)setStatus("");
       },(i,x,y)=>{
         const el=tip.current;
@@ -57,7 +81,11 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
   return <>
     <canvas ref={canvas} aria-label="3D computer desk. Drag to rotate or select an object below."/>
     <output ref={tip} hidden aria-hidden="true"/>
-    {status ? <span role="status">{status}</span> : <>
+    {status==="Loading 3D…" ? <picture className="studio-preview">
+      <source media="(max-width: 600px)" srcSet={compactPreview.src}/>
+      <Image unoptimized loading="eager" fetchPriority="high" src={preview} alt="Computer desk with a curved monitor and accessories" />
+      <span role="status">{status}</span>
+    </picture> : status ? <span role="status">{status}</span> : <>
       <button className="studio-reset" onClick={()=>viewer.current?.reset()} aria-label="Reset view" title="Reset view"><RotateCcw size={16}/></button>
       {label==="Cube"&&state?.message&&<div className="studio-solve" role="status">{state.message}</div>}
       {state&&<div className="studio-tools">
