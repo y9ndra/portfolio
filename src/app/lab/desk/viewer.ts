@@ -38,7 +38,8 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   controls.dampingFactor=.14;
   controls.rotateSpeed=.62;
   controls.zoomSpeed=.85;
-  controls.panSpeed=.78;
+  // Keep the orbit pivot fixed during mouse drags and two-finger gestures.
+  controls.enablePan=false;
   const manager=new T.LoadingManager();
   let loaded=false,shown=false,disposed=false,frame=0;
   manager.onError=()=>{if(!disposed)fail()};

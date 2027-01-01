@@ -87,8 +87,8 @@ export default function Desk(){
           <button aria-label="Next" onClick={()=>step(1)}><ArrowRight size={17}/></button>
           <button onClick={()=>pick(-1)}><X size={15}/> Back to desk</button>
         </div> : <p className="measure">
-          <span className="pointer-tip">Scroll to zoom · Right drag to pan</span>
-          <span className="touch-tip">Pinch to zoom · Two fingers to pan</span>
+          <span className="pointer-tip">Drag to rotate · Scroll to zoom</span>
+          <span className="touch-tip">Drag to rotate · Pinch to zoom</span>
         </p>}
       </aside>
     </div>
