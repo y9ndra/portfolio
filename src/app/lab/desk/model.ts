@@ -9,8 +9,9 @@ import cubePhoto from "./puzzle.webp";
 
 import mousePhoto from "./mouse.webp";
 import crew from "./crew.webp";
-import {headphones} from "./headphones";
 import displayPhoto from "./display.webp";
+import {mousepad} from "./accessories";
+import {headphones} from "./headphones";
 
 type Point = [number,number,number];
 type Finish = string | T.Material;
@@ -18,6 +19,13 @@ function makeTools(manager:T.LoadingManager) {
   const loader=new T.TextureLoader(manager);
   const root=new T.Group();
   const pieces:T.Group[]=[];
+  // Batch rigid assemblies separately, then attach them at their local pivots.
+  const joints:{parent:T.Group;part:T.Group}[]=[];
+  function joint(parent:T.Group){
+    const part=new T.Group();
+    joints.push({parent,part});
+    return part;
+  }
   const materials=new Map<string,T.Material>();
   const ink="#141619", edge="#303237", silver="#bfc1c5";
   const v=(p:Point)=>new T.Vector3(...p);
@@ -91,14 +99,14 @@ function makeTools(manager:T.LoadingManager) {
     mesh(g,new T.PlaneGeometry(w,h),shade,x,y,z).rotation.x=-Math.PI/2;
   }
   const metal=new T.MeshStandardMaterial({color:silver,roughness:.29,metalness:.75});
-  return {mesh,group,box,ball,rod,wire,paint,texture,project,finish,print,shadow,item,root,pieces,ink,edge,satin,rubber,glass,luminous,metal,shade};
+  return {mesh,group,joint,joints,box,ball,rod,wire,paint,texture,project,finish,print,shadow,item,root,pieces,ink,edge,satin,rubber,glass,luminous,metal,shade};
 }
 export type Kit=ReturnType<typeof makeTools>;
 type Quad = [number,number,number,number,number,number,number,number];
 export function buildDesk(manager:T.LoadingManager){
   const kit=makeTools(manager);
   const {mesh,box,ball,rod,texture,project,finish,print,shadow,item,root,pieces,ink,edge,satin,rubber,glass,luminous,metal}=kit;
-  const frame=workstation(kit);
+  const {frame,wood,finishes,tray}=workstation(kit);
 
   const monitor=item(2.4,74,-4.4);
   const rise=(x:number)=>x*x/340;
@@ -213,18 +221,33 @@ export function buildDesk(manager:T.LoadingManager){
     [[350,247,668,134,668,560,350,694],"#db1d19"],[null,"#139454"]
   ];
   const tileMaterials=faces.map(([q,color])=>q?enamel:new T.MeshStandardMaterial({color,roughness:.34}));
+  // Split a single rounded shell at the six face boundaries. Adjacent colours
+  // share an edge even at the corners, including while a layer is turning.
+  const shellBlock=new RoundedBoxGeometry(1.846,1.846,1.846,3,.17);
+  const vertices=shellBlock.attributes.position.count/6;
+  const sides=faces.map((_,face)=>{
+    const side=new T.BufferGeometry();
+    for(const name of ["position","normal","uv"]){
+      const {array,itemSize}=shellBlock.attributes[name];
+      const length=vertices*itemSize;
+      side.setAttribute(name,new T.BufferAttribute(array.slice(face*length,(face+1)*length),itemSize));
+    }
+    return side;
+  });
+  const cubies=[];
   for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
     if(!x&&!y&&!z)continue;
-    box(cube,ink,x*1.88,y*1.88,z*1.88,1.78,1.78,1.78,.27);
+    const part=kit.joint(cube);
+    const cell=new T.Vector3(x,y,z);
+    cubies.push({part,cell,home:cell.clone()});
     faces.forEach(([q],face)=>{
       const axis=Math.floor(face/2),side=face%2?-1:1;
-      if([x,y,z][axis]!==side)return;
-      const center:Point=[x*1.88,y*1.88,z*1.88];center[axis]+=side*.697;
-      const tile=box(cube,tileMaterials[face],...center,1.859,1.859,.49,.204);
-      if(axis===0)tile.rotation.y=side*Math.PI/2;
-      if(axis===1)tile.rotation.x=-side*Math.PI/2;
+      const exterior=cell.getComponent(axis)===side;
+      const tile=mesh(part,sides[face].clone(),exterior?tileMaterials[face]:ink,x*1.88,y*1.88,z*1.88);
       const col=axis===0?z:x,row=axis===1?z:-y;
-      if(q)project(tile.geometry,cubePhoto,q,(a,b)=>[(col+1.5+a*.40)/3,(row+1.5-b*.40)/3]);
+      if(exterior&&q)project(tile.geometry,cubePhoto,q,(a,b,c)=>[
+        (col+1.5+(axis===0?c:a)*.38)/3,(row+1.5+(axis===1?c:-b)*.38)/3
+      ]);
     });
   }
   shadow(cube,0,-2.82,0,11,11);
@@ -300,7 +323,7 @@ export function buildDesk(manager:T.LoadingManager){
   bank(123,154,595,690,3);bank(154,183,597,692,3);key(692,724,154,216);
   key(599,660,183,216);key(660,692,183,216);
   shadow(keys,0,-.015,0,47.6,22);
-  const mouse=item(25.5,64.925,21);
+  const mouse=item(25.5,65.325,21);
   // Vary the shell width and palm height along the mouse, wrapping the print over both flanks.
   const shellMap=texture(mousePhoto.src);
   const profile=[
@@ -324,7 +347,6 @@ export function buildDesk(manager:T.LoadingManager){
   lid.computeVertexNormals();
   const shellFinish=finish(shellMap,.46,.65);
   shellFinish.side=T.DoubleSide;
-  mesh(mouse,lid,shellFinish,0,0,0);
   const outline=new T.Shape();
   for(const side of [1,-1])for(const [y,w] of side===1?sections:[...sections].reverse()){
     const x=side*w*.0087,z=(760-y)*.0081;
@@ -332,17 +354,19 @@ export function buildDesk(manager:T.LoadingManager){
   }
   outline.closePath();
   mesh(mouse,new T.ExtrudeGeometry(outline,{depth:.42,bevelSize:.055,bevelThickness:.07,bevelSegments:3}),rubber,0,.08,0).rotation.x=-Math.PI/2;
-  rod(mouse,rubber,[-.46,2.3,-3.28],[.46,2.3,-3.28],.92,.92,36);
+  const wheel=kit.joint(mouse),dpi=kit.joint(mouse);
+  wheel.position.set(0,2.3,-3.28);
+  rod(wheel,rubber,[-.46,0,0],[.46,0,0],.92,.92,36);
   for(const sign of [-1,1]){
-    rod(mouse,luminous("#22e058"),[sign*.37,2.3,-3.28],[sign*.4,2.3,-3.28],.93);
+    rod(wheel,luminous("#22e058"),[sign*.37,0,0],[sign*.4,0,0],.93);
     box(mouse,edge,sign*3.13,1.14,.26,.16,.38,1.6,.07);
   }
-  for(let k=0;k<12;k++){
-    const t=k*.26;
-    box(mouse,ink,0,2.3+.92*Math.sin(t),-3.28+.92*Math.cos(t),.69,.076,.076);
+  for(let k=0;k<24;k++){
+    const t=k*Math.PI/12;
+    box(wheel,ink,0,.92*Math.sin(t),.92*Math.cos(t),.69,.076,.076).rotation.x=-t;
   }
-  box(mouse,satin,0,3.71,-.68,.87,.31,1.03,.09).rotation.x=-.26;
-  print(mouse,"DPI",0,3.88,-.68,.88,.54,true);
+  box(dpi,satin,0,3.71,-.68,.87,.31,1.03,.09).rotation.x=-.26;
+  print(dpi,"DPI",0,3.88,-.68,.88,.54,true);
   rod(mouse,rubber,[0,1,-4],[0,1,-6.45],.24);
   for(const side of [-1,1]){
     for(const z of [-3.76,3.58])box(mouse,edge,side*1.57,.025,z,1.1,.073,1.4,.035);
@@ -361,15 +385,15 @@ export function buildDesk(manager:T.LoadingManager){
   box(mouse,"#ab3432",0,-.112,0,.15,.01,.34);
   rod(keys,rubber,[13.65,1.11,-9.47],[13.65,1.11,-10.41],.31,.18);
   shadow(mouse,0,-.107,0,10,16);
-  cabinet(kit);
+  const fans=cabinet(kit);
   const figure=item(-29,74,8);
   figure.rotation.y=.1;
   shadow(figure,0,.025,.18,15,12);
+  const pad=mousepad(kit);
   headphones(kit);
-  pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
   // individual fan blades cheap to draw without losing per-object picking.
-  for(const obj of pieces){
+  for(const obj of [frame,...pieces,...kit.joints.map(j=>j.part)]){
     obj.updateWorldMatrix(true,true);
     const inverse=obj.matrixWorld.clone().invert();
     const batches=new Map<T.Material,T.BufferGeometry[]>();
@@ -394,5 +418,10 @@ export function buildDesk(manager:T.LoadingManager){
       geos.forEach(g=>g.dispose());
     }
   }
-  return {root,pieces,figure};
+  for(const {parent,part} of kit.joints)parent.add(part);
+  // The shell flexes independently of the fixed lower housing.
+  const mouseShell=mesh(mouse,lid,shellFinish,0,0,0);
+  mouseShell.castShadow=mouseShell.receiveShadow=true;
+  return {root,pieces,figure,wood,finishes,desk:frame,fans,cube,cubies,
+    mouse,mouseShell,wheel,dpi,tray,passengers:[keys,mouse,pad]};
 }

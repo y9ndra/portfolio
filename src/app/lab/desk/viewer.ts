@@ -3,11 +3,13 @@ import {OrbitControls} from "three/examples/jsm/controls/OrbitControls.js";
 import {GLTFLoader} from "three/examples/jsm/loaders/GLTFLoader.js";
 import {buildDesk} from "./model";
 import {lightStudio,recessLight} from "./lighting";
+import {deskMotion,type DeskAction,type DeskState} from "./motion";
+import {pickFace,sliceDrag} from "./puzzle";
 
 type Pose={eye:T.Vector3;target:T.Vector3};
 const angles=[
-  [-.18,.12],[.27,.22],[0,.5],[-.12,1.19],[-.59,.85],[-.62,.22],
-  [.04,.18],[.18,.13],[-.37,.25]
+  [-.18,.12],[.27,.22],[0,.5],[-.12,1.19],[-.28,1.19],[-.62,.22],
+  [.04,.18],[-.12,1.17],[.18,.13]
 ];
 function disposeMeshes(root:T.Object3D){
   const materials=new Set<T.Material>();
@@ -27,7 +29,7 @@ function disposeMeshes(root:T.Object3D){
   }
 }
 export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>void,
-  hover:(id:number,x:number,y:number)=>void,fail:()=>void){
+  hover:(id:number|"tray",x:number,y:number)=>void,fail:()=>void,changed:(state:DeskState)=>void){
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(38.5,1,.1,820);
@@ -43,7 +45,31 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   const manager=new T.LoadingManager();
   let loaded=false,shown=false,disposed=false,frame=0;
   manager.onError=()=>{if(!disposed)fail()};
-  const {root,pieces,figure}=buildDesk(manager);
+  const model=buildDesk(manager);
+  const {root,pieces,figure,wood,finishes,desk,cube,mouse}=model;
+  // Linear multipliers temper the red in the walnut under the warm key light.
+  const smoked=new T.Color(.71,1.24,2.08),natural=new T.Color(1.64,2.78,4.25);
+  const grey=wood.color.clone();
+  let finish:{from:T.Color;to:T.Color;start:number}|null=null;
+  function setFinish(dark:boolean,style:keyof typeof finishes){
+    const to=style==="grey"?grey:dark?smoked:natural;
+    const preset=finishes[style];
+    if(wood.map!==preset.map){
+      if(desk.visible&&!transition)dissolve();
+      finish=null;
+      wood.setValues(preset);
+      wood.needsUpdate=true;
+      wood.color.copy(to);
+      invalidate();
+      return;
+    }
+    if(finish?.to===to||(!finish&&wood.color.equals(to)))return;
+    if(!shown||!desk.visible||reduce.matches){
+      finish=null;
+      wood.color.copy(to);
+    }else finish={from:wood.color.clone(),to,start:performance.now()};
+    if(desk.visible)invalidate();
+  }
   scene.add(root);
   function measure(piece:T.Group){
     const box=new T.Box3();
@@ -51,6 +77,17 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     return {box,center:box.getCenter(new T.Vector3()),size:box.getSize(new T.Vector3())};
   }
   let bounds:ReturnType<typeof measure>[]=[];
+  const motion=deskMotion(model,reduce,invalidate,changed,(piece,dz)=>{
+    piece.position.z+=dz;
+    const {box,center}=bounds[pieces.indexOf(piece)];
+    box.min.z+=dz;box.max.z+=dz;center.z+=dz;
+  },()=>{renderer.shadowMap.needsUpdate=true});
+  let inView=true,fanTimer=0;
+  const visibility=new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    if(inView)invalidate();
+  });
+  visibility.observe(canvas);
   manager.onLoad=()=>{
     if(disposed||loaded)return;
     root.updateMatrixWorld(true);
@@ -76,8 +113,13 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   const pose=()=>({target:controls.target.clone(),eye:camera.position.clone()});
   function fit(index:number):Pose{
     if(index<0){
-      const target=new T.Vector3(0,57.8,1.7);
-      return {target,eye:target.clone().add(new T.Vector3(13,35,Math.max(198,154/camera.aspect)))};
+      // The default view leaves about 9% above the monitor. On short canvases
+      // reserve the rest of the toolbar height without changing the viewing angle.
+      const height=Math.max(canvas.clientHeight,240);
+      const extra=Math.max(0,60/height-.09);
+      const target=new T.Vector3(0,56+75*extra,1.7);
+      const offset=new T.Vector3(46,55,Math.max(198,154/camera.aspect));
+      return {target,eye:target.clone().addScaledVector(offset,1+1.25*extra)};
     }
     const [yaw,pitch]=angles[index];
     const {center,size}=bounds[index];
@@ -95,9 +137,10 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     controls.target.copy(p.target);camera.position.copy(p.eye);camera.lookAt(p.target);
   }
   function configure(){
+    desk.visible=id<0;
     pieces.forEach((g,index)=>{
       g.visible=id<0||index===id;
-      for(const m of g.children)if(m.userData.contact)m.visible=id<0;
+      g.traverse(m=>{if(m.userData.contact)m.visible=id<0});
     });
     const radius=id<0?84:bounds[id].size.length()*.58;
     lights.aim(id<0?new T.Vector3(0,57,0):bounds[id].center,radius,id>=0);
@@ -119,7 +162,19 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   function invalidate(){if(!disposed&&!frame)frame=requestAnimationFrame(draw)}
   function draw(now:number){
     frame=0;
-    if(!loaded||!canvas.clientWidth||!canvas.clientHeight)return;
+    clearTimeout(fanTimer);
+    if(!loaded||!inView||!canvas.clientWidth||!canvas.clientHeight)return;
+    motion.update(now);
+    if(finish){
+      const k=T.MathUtils.smoothstep(now-finish.start,0,400);
+      if(k<1){
+        wood.color.lerpColors(finish.from,finish.to,k);
+        invalidate();
+      }else{
+        wood.color.copy(finish.to);
+        finish=null;
+      }
+    }
     if(transition){
       const {start,from,to,duration}=transition;
       const t=T.MathUtils.clamp((now-start)/duration,0,1);
@@ -137,6 +192,8 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     updateDepthRange();
     renderer.render(scene,camera);
     if(!shown){ready();shown=true}
+    // Keep orbit controls at display speed. Only idle fan motion uses a slower clock.
+    if(!frame&&motion.spinning())fanTimer=window.setTimeout(invalidate,33);
   }
   function resize(){
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -163,7 +220,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     invalidate();
   }
   // Fade the previous render across the isolation boundary. The camera then
-  // finishes its dolly in actual scene units. No product transforms change.
+  // finishes its dolly in actual scene units.
   function dissolve(){
     snapshot?.remove();
     if(!shown||reduce.matches)return;
@@ -179,10 +236,11 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   }
   function view(next:number){
     if(!loaded||next===id||next>=pieces.length)return;
-    leave();
+    cancelInput();
     // Flushing orbit damping moves the camera. Remember the visible pose first.
     if(id===-1){saved=transition?.to??pose();savedCustom=custom}
     dissolve();cancelMomentum();
+    motion.settleTray();
     const previous=id;
     id=next;
     configure();
@@ -202,43 +260,126 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     fly(to,previous<0?720:520);
   }
   function reset(){
+    cancelInput();
     cancelMomentum();custom=false;
     fly(fit(id),540);
   }
   const ray=new T.Raycaster();
-  let down:{x:number;y:number}|null=null;
-  function hit(e:PointerEvent){
-    if(!loaded)return -1;
+  let down:{x:number;y:number;pointer:number;drag?:ReturnType<typeof sliceDrag>;wheelY?:number}|null=null;
+  let wheelGrab=false;
+  function aimRay(e:MouseEvent){
     const rect=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height),camera);
+  }
+  function hit(e:PointerEvent):number|"tray"{
+    if(!loaded)return -1;
+    aimRay(e);
     const candidates=pieces.filter((_,i)=>ray.ray.intersectsBox(bounds[i].box));
+    candidates.push(desk);
     let first:T.Object3D|null=ray.intersectObjects(candidates,true)[0]?.object??null;
+    if(first?.parent===model.tray)return "tray";
     while(first&&first.parent!==root)first=first.parent;
     return pieces.findIndex(g=>g===first);
   }
   function leave(){
     hover(-1,0,0);canvas.style.cursor="grab";
   }
-  function start(e:PointerEvent){
+  function cancelInput(){
+    if(down?.drag)motion.releaseSlice(true);
+    if(down&&pieces[id]===mouse)motion.buttons.reset();
+    controls.enableRotate=true;
+    down=null;
     leave();
-    down=e.isPrimary&&e.button===0&&!transition?{x:e.clientX,y:e.clientY}:null;
+  }
+  // Reserve a one-finger drag before OrbitControls decides whether to rotate.
+  // It still tracks both pointers so a second finger can take over for a pinch.
+  function start(e:PointerEvent){
+    cancelInput();
+    wheelGrab=false;
+    if(!loaded||!e.isPrimary||e.button!==0||transition||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    down={x:e.clientX,y:e.clientY,pointer:e.pointerId};
+    if(pieces[id]!==cube&&pieces[id]!==mouse)return;
+    aimRay(e);
+    if(pieces[id]===cube){
+      if(motion.cube.solving)return;
+      const point=pickFace(cube,ray.ray);
+      if(!point)return;
+      motion.cube.settle();
+      down.drag=sliceDrag(cube,camera,canvas,point);
+      canvas.style.cursor="grabbing";
+    }else{
+      const button=motion.buttons.hit(ray);
+      if(!button)return;
+      if(button==="Wheel"){
+        wheelGrab=true;
+        down.wheelY=e.clientY;
+        canvas.style.cursor="ns-resize";
+      }else{
+        motion.buttons.press(button);
+        canvas.style.cursor="pointer";
+      }
+    }
+    controls.enableRotate=false;
+  }
+  function preview(e:PointerEvent){
+    if(!down?.drag)return;
+    const move=down.drag(e.clientX-down.x,e.clientY-down.y);
+    if(move)motion.cube.preview(move);
   }
   function move(e:PointerEvent){
+    if(down?.pointer===e.pointerId){
+      if(down.wheelY!==undefined){
+        motion.buttons.roll((e.clientY-down.wheelY)*.035,true);
+        down.wheelY=e.clientY;
+        return;
+      }
+      if(down.drag){preview(e);return}
+      if(!controls.enableRotate)return;
+    }
     if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>5)down=null;
     if(e.buttons){canvas.style.cursor="grabbing";return}
-    if(e.pointerType!=="mouse"||id>=0||transition)return;
+    if(e.pointerType!=="mouse"||transition)return;
+    if(pieces[id]===mouse){
+      aimRay(e);
+      const button=motion.buttons.hit(ray);
+      canvas.style.cursor=button==="Wheel"?"ns-resize":button?"pointer":"grab";
+      return;
+    }
+    if(id>=0)return;
     const index=hit(e);
     const rect=canvas.getBoundingClientRect();
     hover(index,e.clientX-rect.left,e.clientY-rect.top);
-    canvas.style.cursor=index>=0?"pointer":"grab";
+    canvas.style.cursor=index===-1?"grab":"pointer";
   }
   function end(e:PointerEvent){
-    leave();
-    if(down&&e.type==="pointerup"&&id<0&&!transition&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<=5){
+    if(!down){leave();return}
+    if(down.pointer!==e.pointerId)return;
+    if(e.type!=="pointerup"||transition){cancelInput();return}
+    if(down.drag){
+      preview(e);
+      motion.releaseSlice(false);
+    }else if(pieces[id]===mouse){
+      motion.buttons.release();
+    }else if(id<0&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<=5){
       const index=hit(e);
-      if(index>=0)pick(index);
+      if(index==="tray")motion.act("tray");
+      else if(index>=0)pick(index);
     }
+    controls.enableRotate=true;
     down=null;
+    leave();
+  }
+  function scroll(e:WheelEvent){
+    if(pieces[id]!==mouse||transition||e.ctrlKey||!e.deltaY)return;
+    aimRay(e);
+    if(!ray.intersectObject(mouse,true).length)return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1);
+    motion.buttons.roll(T.MathUtils.clamp(pixels*.006,-.85,.85));
+  }
+  function silenceWheelClick(e:MouseEvent){
+    if(wheelGrab)e.stopPropagation();
   }
   const watcher=new ResizeObserver(resize);
   watcher.observe(canvas);resize();configure();
@@ -248,19 +389,29 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     const home=fit(id);
     custom=camera.position.distanceToSquared(home.eye)>.001||controls.target.distanceToSquared(home.target)>.001;
   });
-  canvas.addEventListener("pointerdown",start);
+  canvas.addEventListener("pointerdown",start,true);
+  canvas.addEventListener("wheel",scroll,{capture:true,passive:false});
+  canvas.addEventListener("click",silenceWheelClick);
   canvas.addEventListener("pointermove",move);
   canvas.addEventListener("pointerup",end);
-  canvas.addEventListener("pointercancel",end);
+  canvas.addEventListener("pointercancel",end,true);
+  canvas.addEventListener("lostpointercapture",end);
+  window.addEventListener("blur",cancelInput);
   canvas.addEventListener("pointerleave",leave);
-  return {view,reset,dispose(){
+  return {view,reset,setFinish,act(action:DeskAction){cancelInput();motion.act(action)},dispose(){
     disposed=true;cancelAnimationFrame(frame);watcher.disconnect();
+    clearTimeout(fanTimer);visibility.disconnect();motion.dispose();
     snapshot?.remove();controls.dispose();
-    canvas.removeEventListener("pointerdown",start);
+    canvas.removeEventListener("pointerdown",start,true);
+    canvas.removeEventListener("wheel",scroll,true);
+    canvas.removeEventListener("click",silenceWheelClick);
     canvas.removeEventListener("pointermove",move);
     canvas.removeEventListener("pointerup",end);
-    canvas.removeEventListener("pointercancel",end);
+    canvas.removeEventListener("pointercancel",end,true);
+    canvas.removeEventListener("lostpointercapture",end);
+    window.removeEventListener("blur",cancelInput);
     canvas.removeEventListener("pointerleave",leave);
+    for(const {map} of Object.values(finishes))if(map!==wood.map)map.dispose();
     disposeMeshes(root);
     lights.dispose();renderer.dispose();
   }};

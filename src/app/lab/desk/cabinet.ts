@@ -65,7 +65,13 @@ export function cabinet(kit:Kit){
   });
   const blades=new T.MeshStandardMaterial({map:glow,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:2.45,roughness:.45,side:T.DoubleSide});
   const hub=new T.MeshStandardMaterial({map:glow,emissiveMap:glow,emissive:0xffffff,emissiveIntensity:2});
+  const rotors:T.Group[]=[];
   function fan(parent:T.Group){
+    const rotor=kit.joint(g);
+    rotor.position.copy(parent.position);
+    rotor.quaternion.copy(parent.quaternion);
+    rotor.scale.copy(parent.scale);
+    rotors.push(rotor);
     rod(parent,black,[0,0,-1.1],[0,0,-.67],6,6,68);
     mesh(parent,new T.TorusGeometry(5.86,.29,10,64),satin,0,0,0);
     for(let j=0;j<9;j++){
@@ -79,13 +85,13 @@ export function cabinet(kit:Kit){
         position.setXYZ(i,x,y,(u-.5)*.85+.15*Math.sin(Math.PI*t));
         uv.setXY(i,x/11.6+.5,y/11.6+.5);
       }
-      blade.computeVertexNormals();mesh(parent,blade,blades,0,0,0);
+      blade.computeVertexNormals();mesh(rotor,blade,blades,0,0,0);
     }
     rod(parent,black,[0,0,0],[0,0,.56],1.74,1.63,52);
     const ring=new T.RingGeometry(1.25,1.66,64);
     const pos=ring.attributes.position;
     for(let i=0;i<pos.count;i++)ring.attributes.uv.setXY(i,.5+pos.getX(i)*.13,.5+pos.getY(i)*.13);
-    mesh(parent,ring,hub,0,0,.62);
+    mesh(rotor,ring,hub,0,0,.62);
     rod(parent,satin,[0,0,.55],[0,0,.59],1.36,1.35,48);
   }
   [9,22.1,35.2].forEach((y,i)=>{
@@ -124,4 +130,5 @@ export function cabinet(kit:Kit){
   box(g,edge,2.64,6,-20.2,3.74,2.2,.4,.15);
   box(g,rubber,2.64,6,-20.46,3.21,1.66,.21,.08);
   shadow(g,0,.025,-5,21.8,33.7);
+  return {cabinet:g,rotors,blades,hub};
 }

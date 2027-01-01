@@ -2,24 +2,29 @@
 
 import {useEffect, useRef, useState} from "react";
 import Link from "next/link";
-import {ArrowLeft, ArrowRight, Moon, Sun, RotateCcw, X} from "lucide-react";
+import {ArrowLeft, ArrowRight, Fan, Moon, PanelBottomClose, PanelBottomOpen, RotateCcw, RotateCw, Sun, Undo2, X} from "lucide-react";
 import type {mount} from "./viewer";
+import type {DeskState} from "./motion";
 import "./studio.css";
 
 const objects=[
-  {label:"Monitor",brand:"Acer",name:"24″ curved monitor",line:"A curved widescreen on a silver crescent stand, with the crew on my desktop.",size:"54.5 × 19 × 40 cm"},
+  {label:"Monitor",brand:"Acer",name:"24″ curved monitor",line:"A curved display with the Straw Hats on my wallpaper.",size:"54.5 × 19 × 40 cm"},
   {label:"Webcam",brand:"EMEET",name:"HD 1080p",line:"A full HD webcam with a hinged clip, right in front of the monitor stand.",size:"11 × 4 × 4.5 cm"},
-  {label:"Cube",brand:"Puzzle",name:"3 × 3 cube",line:"A stickerless speed cube. A little break from staring at the screen.",size:"5.6 cm per side"},
+  {label:"Cube",brand:"Puzzle",name:"3 × 3 cube",line:"Drag a row or column to turn it. Drag outside the cube to look around.",size:"5.6 cm per side"},
   {label:"Keyboard",brand:"Ant Esports",name:"KM540 keyboard",line:"Full layout, rainbow backlighting and a wrist rest on the sliding tray.",size:"47 × 19 × 2.7 cm"},
-  {label:"Mouse",brand:"Ant Esports",name:"KM540 mouse",line:"Wired optical mouse with four sensitivity settings from 800 to 3,200 DPI.",size:"7 × 12.5 × 4 cm"},
+  {label:"Mouse",brand:"Ant Esports",name:"KM540 mouse",line:"Scroll or drag the wheel to spin it. Press either button or the DPI switch.",size:"7 × 12.5 × 4 cm"},
   {label:"Cabinet",brand:"Ant Esports",name:"Black cabinet",line:"Three illuminated fans behind a mesh front, tucked into the bottom left of the desk.",size:"20 × 40 × 45 cm"},
   {label:"Luffy",brand:"One Piece",name:"Monkey D. Luffy",line:"My Luffy figurine, straw hat in hand.",size:"17.9 cm tall including the base"},
+  {label:"Mousepad",brand:"Amazon Basics",name:"Mousepad",line:"A black cloth pad with a cushioned rest, tucked beside the keyboard.",size:"26 × 22.8 cm"},
   {label:"Headset",brand:"Cosmic Byte",name:"GS430 headset",line:"My over-ear headphones with a flexible boom mic and blue lighting behind the grilles.",size:"22 cm tall"},
-  {label:"Desk",brand:"Furniture",name:"Computer desk",line:"Grey crosshatch laminate, a sliding keyboard tray and an open lower shelf on casters.",size:"80 × 45 × 74 cm"},
 ];
 
-function Model({active,pick}:{active:number;pick:(id:number)=>void}){
+function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boolean}){
   const [status,setStatus]=useState("Loading 3D…");
+  const [state,update]=useState<DeskState|null>(null);
+  const [finish,setFinish]=useState<"grey"|"walnut">("grey");
+  const alternate=finish==="grey"?"walnut":"grey";
+  const label=objects[active]?.label;
   const canvas=useRef<HTMLCanvasElement>(null);
   const tip=useRef<HTMLOutputElement>(null);
   const viewer=useRef<ReturnType<typeof mount>|null>(null);
@@ -33,26 +38,48 @@ function Model({active,pick}:{active:number;pick:(id:number)=>void}){
       },(i,x,y)=>{
         const el=tip.current;
         if(!el)return;
-        el.hidden=i<0;
-        if(i<0)return;
-        el.textContent=objects[i].label;
+        el.hidden=i===-1;
+        if(i===-1)return;
+        el.textContent=i==="tray"?"Slide tray":objects[i].label;
         el.style.left=Math.max(5,Math.min(x+13,canvas.current!.clientWidth-el.offsetWidth-6))+"px";
         el.style.top=Math.max(6,y-40)+"px";
       },()=>{
         failed=true;
         if(!cancelled)setStatus("A desk asset failed to load. Reload to try again.");
-      });
+      },update);
     }).catch(()=>{
       if(!cancelled)setStatus("3D could not start. Check WebGL 2 support and reload.");
     });
     return ()=>{cancelled=true;viewer.current?.dispose();viewer.current=null};
   },[pick]);
+  useEffect(()=>{viewer.current?.setFinish(dark,finish)},[dark,finish,status]);
   useEffect(()=>{viewer.current?.view(active)},[active,status]);
   return <>
     <canvas ref={canvas} aria-label="3D computer desk. Drag to rotate or select an object below."/>
     <output ref={tip} hidden aria-hidden="true"/>
-    {status ? <span role="status">{status}</span> :
-      <button className="studio-reset" onClick={()=>viewer.current?.reset()} aria-label="Reset view" title="Reset view"><RotateCcw size={16}/></button>}
+    {status ? <span role="status">{status}</span> : <>
+      <button className="studio-reset" onClick={()=>viewer.current?.reset()} aria-label="Reset view" title="Reset view"><RotateCcw size={16}/></button>
+      {label==="Cube"&&state?.message&&<div className="studio-solve" role="status">{state.message}</div>}
+      {state&&<div className="studio-tools">
+        {active<0&&<>
+          <button onClick={()=>viewer.current?.act("tray")}>
+            {state.trayOpen?<PanelBottomClose/>:<PanelBottomOpen/>}
+            {state.trayOpen?"Slide tray in":"Slide tray out"}
+          </button>
+          <button data-finish={alternate} onClick={()=>setFinish(alternate)}>Use {alternate}</button>
+        </>}
+        {label==="Cube"&&<>
+          <button disabled={state.solving} onClick={()=>viewer.current?.act("turn")}><RotateCw/>Turn top</button>
+          <button disabled={!state.turns||state.solving} onClick={()=>viewer.current?.act("undo")}><Undo2/>Undo</button>
+          <button disabled={!state.turns&&!state.solving} onClick={()=>viewer.current?.act("solve")}>
+            {state.solving?"Stop":"Solve"}
+          </button>
+        </>}
+        {label==="Cabinet"&&<button onClick={()=>viewer.current?.act("fans")}>
+          <Fan/>{state.fans?"Pause fans":"Start fans"}
+        </button>}
+      </div>}
+    </>}
   </>;
 }
 
@@ -74,7 +101,7 @@ export default function Desk(){
       <button onClick={()=>theme(!dark)} aria-label="Switch theme" aria-pressed={dark}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
     </header>
     <div className="studio-layout">
-      <div className="studio-stage"><Model active={active} pick={pick}/></div>
+      <div className="studio-stage"><Model active={active} pick={pick} dark={dark}/></div>
       <aside>
         <div key={active} aria-live="polite">
           <small>{item?number(active+1)+" / "+number(objects.length)+"　·　"+item.brand:"Beyond Code　 /　 Studio"}</small>
