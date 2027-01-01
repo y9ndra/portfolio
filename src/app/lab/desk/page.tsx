@@ -14,6 +14,7 @@ const objects=[
   {label:"Mouse",brand:"Ant Esports",name:"KM540 mouse",line:"Wired optical mouse with four sensitivity settings from 800 to 3,200 DPI.",size:"7 × 12.5 × 4 cm"},
   {label:"Cabinet",brand:"Ant Esports",name:"Black cabinet",line:"Three illuminated fans behind a mesh front, tucked into the bottom left of the desk.",size:"20 × 40 × 45 cm"},
   {label:"Luffy",brand:"One Piece",name:"Monkey D. Luffy",line:"My Luffy figurine, straw hat in hand.",size:"17.9 cm tall including the base"},
+  {label:"Headset",brand:"Cosmic Byte",name:"GS430 headset",line:"My over-ear headphones with a flexible boom mic and blue lighting behind the grilles.",size:"22 cm tall"},
   {label:"Desk",brand:"Furniture",name:"Computer desk",line:"Grey crosshatch laminate, a sliding keyboard tray and an open lower shelf on casters.",size:"80 × 45 × 74 cm"},
 ];
 

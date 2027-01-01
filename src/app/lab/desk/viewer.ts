@@ -7,7 +7,7 @@ import {lightStudio,recessLight} from "./lighting";
 type Pose={eye:T.Vector3;target:T.Vector3};
 const angles=[
   [-.18,.12],[.27,.22],[0,.5],[-.12,1.19],[-.59,.85],[-.62,.22],
-  [.04,.18],[-.37,.25]
+  [.04,.18],[.18,.13],[-.37,.25]
 ];
 function disposeMeshes(root:T.Object3D){
   const materials=new Set<T.Material>();

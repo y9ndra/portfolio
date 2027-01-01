@@ -9,6 +9,7 @@ import cubePhoto from "./puzzle.webp";
 
 import mousePhoto from "./mouse.webp";
 import crew from "./crew.webp";
+import {headphones} from "./headphones";
 import displayPhoto from "./display.webp";
 
 type Point = [number,number,number];
@@ -361,6 +362,7 @@ export function buildDesk(manager:T.LoadingManager){
   const figure=item(-29,74,8);
   figure.rotation.y=.1;
   shadow(figure,0,.025,.18,15,12);
+  headphones(kit);
   pieces.push(frame);
   // Merge only within an item. This keeps the 104 separate key tops and
   // individual fan blades cheap to draw without losing per-object picking.
