@@ -104,7 +104,16 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     controls.minDistance=radius*.19;
     controls.maxDistance=Math.max(radius*5,fit(id).eye.distanceTo(fit(id).target)*2);
     controls.maxPolarAngle=id<0?Math.PI*.49:Math.PI;
-    camera.near=id<0?.24:Math.min(radius*.006,.15);
+  }
+  function updateDepthRange(){
+    // Keep enough depth precision to separate the LCD from its curved backing.
+    const distance=camera.position.distanceTo(controls.target);
+    const radius=id<0?100:bounds[id].size.length()*.6;
+    const near=Math.max(id<0?.24:Math.min(radius*.006,.15),distance-radius);
+    const far=Math.max(820,distance+radius);
+    if(camera.near===near&&camera.far===far)return;
+    camera.near=near;
+    camera.far=far;
     camera.updateProjectionMatrix();
   }
   function invalidate(){if(!disposed&&!frame)frame=requestAnimationFrame(draw)}
@@ -125,6 +134,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
       if(t===1){transition=null;controls.enabled=true}
       else invalidate();
     }else controls.update();
+    updateDepthRange();
     renderer.render(scene,camera);
     if(!shown){ready();shown=true}
   }
