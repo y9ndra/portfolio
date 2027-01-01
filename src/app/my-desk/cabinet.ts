@@ -1,4 +1,8 @@
 import * as T from "three";
+import grille from "./grille.webp";
+import meshSkin from "./mesh.webp";
+import vents from "./vents.webp";
+import exhaust from "./exhaust.webp";
 import type {Kit} from "./model";
 
 export function cabinet(kit:Kit){
@@ -8,19 +12,8 @@ export function cabinet(kit:Kit){
   const black=new T.MeshStandardMaterial({color:"#090a0d",roughness:.73});
   // A perforated skin in front of a second, load-bearing honeycomb. At distance
   // the mip levels converge to the open-area fraction instead of moiré bands.
-  function perforation(w:number,h:number,step:number,lit=false){
-    const map=paint(1024,1024,c=>{
-      c.fillStyle="white";c.fillRect(0,0,1024,1024);
-      c.globalCompositeOperation="destination-out";
-      const cols=Math.round(w/step),rows=Math.round(h/step/2)*2;
-      for(let j=0;j<=rows;j++)for(let i=-1;i<=cols;i++){
-        const x=(i+(j%2)*.5)/cols*1024,y=j/rows*1024;
-        c.beginPath();
-        if(step<.5)c.ellipse(x,y,440/cols,440/rows,0,0,Math.PI*2);
-        else for(let k=0;k<6;k++)c.lineTo(x+Math.sin(k*Math.PI/3)*509/cols,y+Math.cos(k*Math.PI/3)*509/rows);
-        c.fill();
-      }
-    });
+  function perforation(image:{src:string},lit=false){
+    const map=kit.texture(image.src);
     return new T.MeshStandardMaterial({map,color:"#1e2023",roughness:.57,metalness:.48,
       transparent:lit,depthWrite:!lit,alphaTest:lit?0:.38,side:T.DoubleSide});
   }
@@ -98,15 +91,15 @@ export function cabinet(kit:Kit){
     const f=group(g,0,y,18.04);f.rotation.z=i*1.61-.27;fan(f);
   });
   const cooler=group(g,1,30,-9.7);cooler.rotation.y=-Math.PI/2;cooler.scale.setScalar(.81);fan(cooler);
-  mesh(g,new T.PlaneGeometry(18.82,42.56),perforation(19,43,1.29,true),0,23.2,19.08);
+  mesh(g,new T.PlaneGeometry(18.82,42.56),perforation(grille,true),0,23.2,19.08);
   const front=new T.PlaneGeometry(19.04,43.1,72,1);
   const p=front.attributes.position;
   for(let i=0;i<p.count;i++)p.setZ(i,-.61*Math.pow(Math.abs(p.getX(i))/9.52,18));
   front.computeVertexNormals();
-  mesh(g,front,perforation(19,43,.192,true),0,23.2,20.02);
+  mesh(g,front,perforation(meshSkin,true),0,23.2,20.02);
   box(g,black,0,3.45,20.05,6.45,1.5,.12,.045);
   print(g,"ANT ESPORTS",0,3.45,20.13,6.21,1.59);
-  mesh(g,new T.PlaneGeometry(15,25),perforation(15,25,.33),0,45.02,-4.71).rotation.x=-Math.PI/2;
+  mesh(g,new T.PlaneGeometry(15,25),perforation(vents),0,45.02,-4.71).rotation.x=-Math.PI/2;
   box(g,satin,0,45.07,13,17.5,.15,3.22,.06);
   for(const x of [-6.4,-4,-1.6]){
     box(g,metal,x,45.17,13,1.68,.06,.78,.026);
@@ -117,7 +110,7 @@ export function cabinet(kit:Kit){
   rod(g,metal,[5.76,45.1,13],[5.76,45.25,13],1.08);
   rod(g,ink,[5.76,45.26,13],[5.76,45.29,13],1);
   rod(g,luminous("#71b8d4"),[5.76,45.29,13],[5.76,45.32,13],.14);
-  mesh(g,new T.PlaneGeometry(11.8,12.3),perforation(12,12,.7),-2.48,36.5,-20.01).rotation.y=Math.PI;
+  mesh(g,new T.PlaneGeometry(11.8,12.3),perforation(exhaust),-2.48,36.5,-20.01).rotation.y=Math.PI;
   box(g,metal,6.16,35.5,-20.06,4.2,15,.26,.05);
   for(let i=0;i<6;i++){
     for(const dx of [-.8,.8])box(g,black,6.16+dx,30.7+i*2,-20.25,.94,1.62,.16,.04);
