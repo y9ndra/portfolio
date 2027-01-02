@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Playfair_Display, Hanken_Grotesk } from "next/font/google";
+import { siteUrl } from "./site";
 import Navbar from "@/components/Navbar";
 import ClickSound from "@/components/ClickSound";
 import "./globals.css";
@@ -37,21 +38,10 @@ const hanken = Hanken_Grotesk({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://yugendhra.me"),
+  metadataBase: siteUrl,
   title: "Yugendhra E — Backend-focused Full-Stack Engineer",
   description:
-    "IT graduate and backend-focused full-stack engineer working in TypeScript and Go. Explore my projects and skills.",
-  keywords: [
-    "Yugendhra",
-    "full-stack engineer",
-    "backend engineer",
-    "TypeScript",
-    "Go",
-    "Node.js",
-    "React",
-    "Next.js",
-    "portfolio",
-  ],
+    "Yugendhra E is a backend-focused full-stack engineer working with TypeScript and Go. Explore Sotrix, Cappd and contributions to Ente and HeyForm.",
   authors: [{ name: "Yugendhra E" }],
   openGraph: {
     siteName: "Yugendhra E",
