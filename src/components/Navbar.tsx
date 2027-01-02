@@ -321,24 +321,6 @@ export default function Navbar() {
   useEffect(() => {
     if (!isHome) return;
 
-    io.current = new IntersectionObserver(
-      (entries) => {
-        if (ignoreScroll.current) return;
-
-        const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 15;
-        if (isAtBottom) {
-          setActive("contact");
-          return;
-        }
-
-        for (const e of entries) {
-          if (e.isIntersecting) setActive(e.target.id);
-        }
-      },
-      { rootMargin: "-30% 0px -65% 0px" }
-    );
-    document.querySelectorAll("section[id], .hero").forEach((s) => io.current?.observe(s));
-
     const handleScroll = () => {
       if (ignoreScroll.current) return;
 
@@ -383,6 +365,8 @@ export default function Navbar() {
       }
     };
 
+    io.current = new IntersectionObserver(handleScroll);
+    document.querySelectorAll("section[id], .hero").forEach((s) => io.current?.observe(s));
     window.addEventListener("scroll", handleScroll);
     window.addEventListener("scrollend", handleScrollEnd);
     window.addEventListener("keydown", handleKeyDown);

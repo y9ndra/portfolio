@@ -133,6 +133,11 @@ main,
 /* ═══════════════════════════════════════════
    LAYOUT
 ═══════════════════════════════════════════ */
+#my-desk {
+  /* Keep the desk under the navigation's active-section marker on short cards. */
+  scroll-margin-top: 20dvh;
+}
+
 .wrap {
   position: relative;
   z-index: 1;
