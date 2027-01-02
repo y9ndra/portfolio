@@ -123,21 +123,18 @@ export default function Desk({initialItem,initialDark}:{initialItem?:string;init
     </div>
     <div className="studio-layout">
       <div className="studio-stage"><Model active={active} pick={pick} dark={dark}/></div>
-      <aside>
+      {item&&<aside>
         <div key={active} aria-live="polite">
-          <small>{item?number(active+1)+" / "+number(objects.length)+"　·　"+item.brand:"Beyond Code　 /　 Studio"}</small>
-          <h2>{item?item.name:<>On my <em>desk</em></>}</h2>
-          <p>{item?item.line:"Drag to look around. Select an object to inspect it from every angle."}</p>
+          <small>{number(active+1)+" / "+number(objects.length)+"　·　"+item.brand}</small>
+          <h2>{item.name}</h2>
+          <p>{item.line}</p>
         </div>
-        {item ? <div className="studio-actions">
+        <div className="studio-actions">
           <button aria-label="Previous" onClick={()=>step(-1)}><ArrowLeft size={17}/></button>
           <button aria-label="Next" onClick={()=>step(1)}><ArrowRight size={17}/></button>
           <button onClick={()=>pick(-1)}><X size={15}/> Back to desk</button>
-        </div> : <p className="measure">
-          <span className="pointer-tip">Drag to rotate · Scroll to zoom</span>
-          <span className="touch-tip">Drag to rotate · Pinch to zoom</span>
-        </p>}
-      </aside>
+        </div>
+      </aside>}
     </div>
   </main>;
 }

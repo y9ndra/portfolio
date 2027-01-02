@@ -61,5 +61,3 @@
  .studio-stage .studio-reset{top:9px;right:0;padding:8.5px}
  .studio-tools svg{width:13px;height:13px}
 }
-.studio .touch-tip{display:none}
-@media(pointer:coarse){.studio .touch-tip{display:inline}.studio .pointer-tip{display:none}}
