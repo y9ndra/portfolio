@@ -117,7 +117,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   let id=-1,custom=false;
   let saved:Pose|null=null;
   let savedCustom=false;
-  let transition:{start:number;from:Pose;to:Pose;duration:number}|null=null;
+  let transition:{start:number|null;from:Pose;to:Pose;duration:number}|null=null;
   const pose=()=>({target:controls.target.clone(),eye:camera.position.clone()});
   function fit(index:number):Pose{
     if(index<0){
@@ -172,6 +172,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     frame=0;
     clearTimeout(fanTimer);
     if(!loaded||!inView||!canvas.clientWidth||!canvas.clientHeight)return;
+    if(!shown&&id===-1)enterDesk(fit(-1));
     motion.update(now);
     if(finish){
       const k=T.MathUtils.smoothstep(now-finish.start,0,400);
@@ -184,8 +185,10 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
       }
     }
     if(transition){
+      // First-frame shader compilation can take longer than the entrance.
+      if(shown)transition.start??=now;
       const {start,from,to,duration}=transition;
-      const t=T.MathUtils.clamp((now-start)/duration,0,1);
+      const t=T.MathUtils.clamp((now-(start??now))/duration,0,1);
       const k=t*t*(3-2*t);
       const a=from.eye.clone().sub(from.target),b=to.eye.clone().sub(to.target);
       const distance=Math.exp(T.MathUtils.lerp(Math.log(a.length()),Math.log(b.length()),k));
@@ -224,10 +227,15 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   function fly(to:Pose,duration:number){
     if(reduce.matches){place(to);transition=null;controls.enabled=true}
     else{
-      transition={start:performance.now(),from:pose(),to,duration};
+      transition={start:null,from:pose(),to,duration};
       controls.enabled=false;
     }
     invalidate();
+  }
+  function enterDesk(to:Pose){
+    // Approach along the current line of sight, including a saved user orbit.
+    place({target:to.target,eye:to.eye.clone().lerp(to.target,-.25)});
+    fly(to,720);
   }
   function view(next:number){
     if(!loaded||next===id||next>=pieces.length)return;
@@ -247,6 +255,8 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
       offset.setLength(Math.min(offset.length(),to.eye.distanceTo(to.target)*2.7));
       place({target:to.target,eye:offset.add(to.target)});
       fly(to,720);
+    }else if(id<0){
+      enterDesk(to);
     }else{
       transition=null;
       controls.enabled=true;
