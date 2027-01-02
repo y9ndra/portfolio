@@ -26,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return {
     metadataBase: new URL(BASE_URL),
+    alternates: { canonical: "/projects/" + id },
     title,
     description,
     openGraph: {

@@ -7,6 +7,7 @@ const DESCRIPTION = "Open-source projects Yugendhra E has contributed to, with l
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
+  alternates: { canonical: "/open-source" },
   title: TITLE,
   description: DESCRIPTION,
   openGraph: { siteName: "Yugendhra E", title: TITLE, description: DESCRIPTION, type: "website" },
