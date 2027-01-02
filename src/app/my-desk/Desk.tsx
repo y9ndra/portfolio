@@ -124,10 +124,20 @@ export default function Desk({initialItem,initialDark=true}:{initialItem?:string
     if(e.key==="ArrowRight")step(1);
     if(e.key==="ArrowLeft")step(-1);
   }}>
-    <header>
-      <Link href="/"><ArrowLeft size={15}/> Back to portfolio</Link>
+    <div className="wrap">
+      <div className="proj-detail-back-wrap a0">
+        <Link href="/#my-desk" className="proj-detail-back" prefetch={false}>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M10 3L5 8l5 5"/>
+          </svg>
+          <span className="btn-label">Back to Home</span>
+        </Link>
+      </div>
+      <header className="proj-page-header a1">
+        <div className="section-head section-head-split"><h1 className="section-title">My Desk</h1></div>
       <button onClick={()=>theme(!dark)} aria-label="Switch theme" aria-pressed={dark}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
-    </header>
+      </header>
+    </div>
     <div className="studio-layout">
       <div className="studio-stage"><Model active={active} pick={pick} dark={dark}/></div>
       <aside>
