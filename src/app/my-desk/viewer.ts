@@ -69,7 +69,6 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     const to=style==="grey"?grey:dark?smoked:natural;
     const preset=finishes[style];
     if(wood.map!==preset.map){
-      if(desk.visible&&!transition)dissolve();
       finish=null;
       wood.setValues(preset);
       wood.needsUpdate=true;
@@ -119,7 +118,6 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   let saved:Pose|null=null;
   let savedCustom=false;
   let transition:{start:number;from:Pose;to:Pose;duration:number}|null=null;
-  let snapshot:HTMLCanvasElement|null=null;
   const pose=()=>({target:controls.target.clone(),eye:camera.position.clone()});
   function fit(index:number):Pose{
     if(index<0){
@@ -224,34 +222,19 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     controls.update();controls.enableDamping=!reduce.matches;
   }
   function fly(to:Pose,duration:number){
-    if(reduce.matches||!shown){place(to);transition=null;controls.enabled=true}
+    if(reduce.matches){place(to);transition=null;controls.enabled=true}
     else{
       transition={start:performance.now(),from:pose(),to,duration};
       controls.enabled=false;
     }
     invalidate();
   }
-  // Fade the previous render across the isolation boundary. The camera then
-  // finishes its dolly in actual scene units.
-  function dissolve(){
-    snapshot?.remove();
-    if(!shown||reduce.matches)return;
-    const copy=document.createElement("canvas");
-    copy.width=canvas.width;copy.height=canvas.height;
-    renderer.render(scene,camera);
-    copy.getContext("2d")?.drawImage(canvas,0,0);
-    copy.className="studio-still";
-    copy.setAttribute("aria-hidden","true");
-    canvas.after(copy);snapshot=copy;
-    const fade=copy.animate([{opacity:1},{opacity:0}],{duration:350,easing:"ease-in-out"});
-    fade.onfinish=()=>{copy.remove();if(snapshot===copy)snapshot=null};
-  }
   function view(next:number){
     if(!loaded||next===id||next>=pieces.length)return;
     cancelInput();
     // Flushing orbit damping moves the camera. Remember the visible pose first.
     if(id===-1){saved=transition?.to??pose();savedCustom=custom}
-    dissolve();cancelMomentum();
+    cancelMomentum();
     motion.settleTray();
     const previous=id;
     id=next;
@@ -263,13 +246,13 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
       if(offset.lengthSq()<.01)offset.copy(to.eye).sub(to.target);
       offset.setLength(Math.min(offset.length(),to.eye.distanceTo(to.target)*2.7));
       place({target:to.target,eye:offset.add(to.target)});
-    }else if(previous>=0&&id>=0){
-      // Cross the room out of view for switches between isolated products.
-      place({target:to.target,eye:to.eye.clone().lerp(to.target,-.23)});
-    }else if(id<0){
-      place({target:to.target,eye:to.eye.clone().lerp(to.target,.21)});
+      fly(to,720);
+    }else{
+      transition=null;
+      controls.enabled=true;
+      place(to);
+      invalidate();
     }
-    fly(to,previous<0?720:520);
   }
   function reset(){
     cancelInput();
@@ -417,7 +400,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     disposed=true;cancelAnimationFrame(frame);watcher.disconnect();
     clearTimeout(fanTimer);visibility.disconnect();motion.dispose();
     document.removeEventListener("visibilitychange",syncVisibility);
-    snapshot?.remove();controls.dispose();
+    controls.dispose();
     canvas.removeEventListener("pointerdown",start,true);
     canvas.removeEventListener("wheel",scroll,true);
     canvas.removeEventListener("click",silenceWheelClick);

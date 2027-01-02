@@ -1,6 +1,6 @@
 "use client";
 
-import {useEffect, useRef, useState} from "react";
+import {useEffect, useLayoutEffect, useRef, useState} from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {preload} from "react-dom";
@@ -38,7 +38,7 @@ const objects=[
 // Start fetching the viewer during route evaluation, before hydration finishes.
 const viewerModule=typeof window==="undefined"?null:import("./viewer").catch(()=>null);
 
-function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boolean}){
+function Model({active,pick}:{active:number;pick:(id:number)=>void}){
   preload("/assets/desk/luffy.glb",{as:"fetch",crossOrigin:"anonymous"});
   for(const image of [board,webcam,crew,display,mouse,puzzle,walnut,grille,meshSkin,vents,exhaust,weave]){
     preload(image.src,{as:"image",crossOrigin:"anonymous"});
@@ -74,8 +74,7 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
     });
     return ()=>{cancelled=true;viewer.current?.dispose();viewer.current=null};
   },[pick]);
-  useEffect(()=>{viewer.current?.setFinish(dark,"grey")},[dark,status]);
-  useEffect(()=>{viewer.current?.view(active)},[active,status]);
+  useLayoutEffect(()=>{viewer.current?.view(active)},[active,status]);
   return <>
     <canvas ref={canvas} aria-label="3D computer desk. Drag to rotate, select an object or use the arrow keys."/>
     <output ref={tip} hidden aria-hidden="true"/>
@@ -97,11 +96,22 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
 
 const number=(n:number)=>String(n).padStart(2,"0");
 export default function Desk({initialItem,initialDark}:{initialItem?:string;initialDark?:boolean}){
-  const [active,pick]=useState(()=>objects.findIndex(obj=>obj.label===initialItem));
-  const dark=initialDark??true;
+  const [requested,pick]=useState(()=>objects.findIndex(obj=>obj.label===initialItem));
+  const [active,show]=useState(requested);
+  const stage=useRef<HTMLDivElement>(null);
+  // Keep the current canvas dimensions until the outgoing view is hidden.
+  useEffect(()=>{
+    if(requested===active||!stage.current)return;
+    let cancelled=false;
+    const fades=stage.current.getAnimations().map(animation=>animation.finished);
+    Promise.allSettled(fades).then(()=>{
+      if(!cancelled)show(requested);
+    });
+    return ()=>{cancelled=true};
+  },[requested,active]);
   const item=objects[active];
   function step(n:number){
-    pick(active<0?(n>0?0:objects.length-1):(active+n+objects.length)%objects.length);
+    pick(current=>current<0?(n>0?0:objects.length-1):(current+n+objects.length)%objects.length);
   }
   return <main className="studio proj-page-main" data-theme={initialDark===undefined?undefined:initialDark?"dark":"light"} onKeyDown={e=>{
     if(e.key==="Escape")pick(-1);
@@ -122,7 +132,9 @@ export default function Desk({initialItem,initialDark}:{initialItem?:string;init
       </header>
     </div>
     <div className="studio-layout">
-      <div className="studio-stage"><Model active={active} pick={pick} dark={dark}/></div>
+      <div ref={stage} className="studio-stage" data-switching={requested!==active}>
+        <Model active={active} pick={pick}/>
+      </div>
       {item&&<aside>
         <div key={active} aria-live="polite">
           <small>{number(active+1)+" / "+number(objects.length)+"　·　"+item.brand}</small>

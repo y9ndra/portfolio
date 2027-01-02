@@ -29,7 +29,11 @@
   .studio-layout:has(.studio-actions) .studio-stage{height:clamp(240px,min(113vw,100svh - 470px),480px)}
 }
 .studio-stage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-.studio-stage .studio-still{position:absolute;inset:0;pointer-events:none}
+.studio-stage[data-switching=true]{opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .studio-stage{transition:opacity .22s ease-out}
+  .studio-stage[data-switching=true]{transition:opacity .13s ease-in}
+}
 .studio-stage span{position:absolute;inset:45% 0 auto;text-align:center;color:var(--dim)}
 .studio-preview{position:absolute;inset:0;pointer-events:none}
 .studio-preview img{width:100%;height:100%;object-fit:contain}
