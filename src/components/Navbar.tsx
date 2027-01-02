@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Sun, Moon, Volume2, VolumeX, User2, Briefcase, Cpu, Gamepad2, FolderGit2, GitPullRequest, BookOpen, Mail, X, ChevronDown } from "lucide-react";
+import { Sun, Moon, Volume2, VolumeX, User2, Briefcase, Cpu, Gamepad2, Monitor, FolderGit2, GitPullRequest, BookOpen, Mail, X, ChevronDown } from "lucide-react";
 import { BLOGS } from "@/data/portfolio";
 import { isSoundEnabled, setSoundEnabled, subscribeSound } from "@/lib/sound";
 
@@ -16,7 +16,8 @@ const LINKS = [
   { label: "Blog",          id: "blog",          key: "5", icon: BookOpen },
   { label: "Skills",        id: "skills",        key: "6", icon: Cpu },
   { label: "Beyond Code",   id: "beyond-code",   key: "7", icon: Gamepad2 },
-  { label: "Contact",       id: "contact",       key: "8", icon: Mail },
+  { label: "My Desk",       id: "my-desk",       key: "8", icon: Monitor },
+  { label: "Contact",       id: "contact",       key: "9", icon: Mail },
 ];
 
 export default function Navbar() {
@@ -29,7 +30,7 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const isHome = pathname === "/";
-  const active = pathname === "/beyond-code" ? "beyond-code" : pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/projects") ? "projects" : pathname.startsWith("/open-source") ? "open-source" : homeActive;
+  const active = pathname === "/my-desk" ? "my-desk" : pathname === "/beyond-code" ? "beyond-code" : pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/projects") ? "projects" : pathname.startsWith("/open-source") ? "open-source" : homeActive;
 
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [mounted, setMounted] = useState(false);
@@ -75,7 +76,7 @@ export default function Navbar() {
     window.addEventListener("keydown", handleInteraction, { once: true, passive: true });
 
     const timerOpen = setTimeout(() => {
-      if (!userInteracted.current && window.scrollY < 50 && window.location.pathname !== "/beyond-code") {
+      if (!userInteracted.current && window.scrollY < 50 && window.location.pathname !== "/beyond-code" && window.location.pathname !== "/my-desk") {
         setIsOpen(true);
       }
     }, 1000); // Delay slightly to allow page load transitions to finish
@@ -97,7 +98,7 @@ export default function Navbar() {
 
   // Calculate position in the semi-circular arc
   const getCoordinates = (index: number, total: number) => {
-    const radius = 125; // px radius of the arc
+    const radius = total === 9 ? 138 : 125; // px radius of the arc
     const startAngle = 165; // left-most angle (in degrees)
     const endAngle = 15; // right-most angle (in degrees)
     const angleStep = (endAngle - startAngle) / (total - 1);
@@ -111,7 +112,7 @@ export default function Navbar() {
 
   // Scroll Progress Listener (Universal across pages)
   useEffect(() => {
-    const isSubRoute = pathname === "/beyond-code" || pathname.startsWith("/blog") || pathname.startsWith("/projects") || pathname.startsWith("/open-source");
+    const isSubRoute = pathname === "/my-desk" || pathname === "/beyond-code" || pathname.startsWith("/blog") || pathname.startsWith("/projects") || pathname.startsWith("/open-source");
     
     const handleProgress = () => {
       if (isSubRoute) {
@@ -134,7 +135,7 @@ export default function Navbar() {
       if (saved) {
         setScrollProgress(parseFloat(saved));
       } else {
-        const sectionId = pathname === "/beyond-code" ? "beyond-code" : pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/open-source") ? "open-source" : "projects";
+        const sectionId = pathname === "/my-desk" ? "my-desk" : pathname === "/beyond-code" ? "beyond-code" : pathname.startsWith("/blog") ? "blog" : pathname.startsWith("/open-source") ? "open-source" : "projects";
         const idx = LINKS.findIndex(l => l.id === sectionId);
         const ratio = idx !== -1 ? (idx / (LINKS.length - 1)) * 100 : 80;
         setScrollProgress(ratio);
@@ -407,22 +408,6 @@ export default function Navbar() {
       cleanTitle = cleanTitle.split(":").slice(1).join(":").trim();
     }
     return cleanTitle;
-  };
-
-  const getSubArcCoordinates = (index: number, total: number) => {
-    const radius = 80;
-    if (total === 1) {
-      return { x: 0, y: -radius };
-    }
-    const startAngle = 145; // left-most angle
-    const endAngle = 35;   // right-most angle
-    const angleStep = (endAngle - startAngle) / (total - 1);
-    const angleRad = ((startAngle + index * angleStep) * Math.PI) / 180;
-    
-    const x = Math.round(radius * Math.cos(angleRad));
-    const y = Math.round(-radius * Math.sin(angleRad)); // negative moves it UP
-    
-    return { x, y };
   };
 
   return (
