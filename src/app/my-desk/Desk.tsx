@@ -119,7 +119,7 @@ export default function Desk({initialItem,initialDark=true}:{initialItem?:string
   function step(n:number){
     pick(active<0?(n>0?0:objects.length-1):(active+n+objects.length)%objects.length);
   }
-  return <main className="studio" data-dark={dark} onKeyDown={e=>{
+  return <main className="studio proj-page-main" data-theme={dark?"dark":"light"} onKeyDown={e=>{
     if(e.key==="Escape")pick(-1);
     if(e.key==="ArrowRight")step(1);
     if(e.key==="ArrowLeft")step(-1);
@@ -133,7 +133,7 @@ export default function Desk({initialItem,initialDark=true}:{initialItem?:string
       <aside>
         <div key={active} aria-live="polite">
           <small>{item?number(active+1)+" / "+number(objects.length)+"　·　"+item.brand:"Beyond Code　 /　 Studio"}</small>
-          <h1>{item?item.name:<>On my <em>desk</em></>}</h1>
+          <h2>{item?item.name:<>On my <em>desk</em></>}</h2>
           <p>{item?item.line:"Drag to look around. Select an object to inspect it from every angle."}</p>
           {item&&<p className="measure">Approx. {item.size}</p>}
         </div>
