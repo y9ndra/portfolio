@@ -37,7 +37,7 @@ export default function DeskTeaser({ href = "/my-desk" }: { href?: string }) {
   }, []);
 
   return (
-    <Link ref={card} href={href} prefetch={false} className={styles.setup}>
+    <Link ref={card} href={href} prefetch={false} className={styles.setup} data-reveal>
       <div>
         <h3>Where I build <span className={styles.ending}>things.<ArrowUpRight aria-hidden="true" /></span></h3>
         <p>A little look at my everyday setup.</p>

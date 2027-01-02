@@ -57,7 +57,7 @@ export default function HomeContent() {
             <div className="section-head" data-reveal>
               <span className="section-title">My Desk</span>
             </div>
-            <div data-reveal><DeskTeaser /></div>
+            <DeskTeaser />
           </div>
         </section>
 

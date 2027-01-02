@@ -73,6 +73,24 @@ a.setup[href] { display: grid; }
   clip-path: polygon(10% 55%,21% 57%,21% 84%,10% 82%);
   filter: brightness(calc(var(--brightness) * 1.18)) saturate(1.1);
 }
+@keyframes deskEnter {
+  from { opacity: 0; transform: translateX(28px) scale(.92); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes textEnter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.setup[data-reveal] { transform: none; transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .setup:global(.visible):not(:global(.reveal-restored)) .model {
+    animation: deskEnter .95s cubic-bezier(.22,1,.36,1) .08s backwards;
+  }
+  .setup:global(.visible):not(:global(.reveal-restored)) :is(h3,p) {
+    animation: textEnter .7s cubic-bezier(.22,1,.36,1) .18s backwards;
+  }
+  .setup:global(.visible):not(:global(.reveal-restored)) p { animation-delay: .32s; }
+}
 @media (prefers-reduced-motion: reduce) {
   .model > * { transition: none; }
 }
