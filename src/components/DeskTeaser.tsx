@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef } from "react";
 import miniature from "./desk-miniature-left.webp";
 import styles from "./DeskTeaser.module.css";
@@ -39,9 +39,8 @@ export default function DeskTeaser({ href = "/my-desk" }: { href?: string }) {
   return (
     <Link ref={card} href={href} prefetch={false} className={styles.setup}>
       <div>
-        <h3>Where I build things.</h3>
+        <h3>Where I build <span className={styles.ending}>things.<ArrowUpRight aria-hidden="true" /></span></h3>
         <p>A little look at my everyday setup.</p>
-        <span className="btn btn-line proj-view-all-btn"><span className="btn-label">View my desk</span><ArrowRight size={13}/></span>
       </div>
       <span className={styles.model} aria-hidden="true">
         <Image src={miniature} alt="" unoptimized draggable={false}/>

@@ -25,11 +25,20 @@ a.setup[href] { display: grid; }
 }
 .setup p { margin: 12px 0 0; font-size: clamp(13px,2.8cqw,16px); color: var(--t2); line-height: 1.45; max-width: 22ch; }
 .setup div > span { margin-top: clamp(18px,4cqw,23px); }
+.ending { white-space: nowrap; }
+.ending svg {
+  display: inline-block;
+  width: .62em;
+  height: .62em;
+  margin-left: .2em;
+  vertical-align: .06em;
+  color: var(--t2);
+}
 .model { position: relative; display: block; --lit: 0; }
 .setup:focus-visible .model, .reveal .model { --lit: 1; }
 @media (hover:hover) {
   .model:hover { --lit: 1; }
-  .setup :global(.btn):hover svg { transform: translateX(3px); }
+  .setup:hover .ending svg { color: var(--t1); }
 }
 .model img {
   display: block;
