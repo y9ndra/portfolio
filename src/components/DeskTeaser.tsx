@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useEffect, useRef } from "react";
-import miniature from "./desk-miniature.webp";
+import miniature from "./desk-miniature-left.webp";
 import styles from "./DeskTeaser.module.css";
 
 export default function DeskTeaser({ href = "/my-desk" }: { href?: string }) {

@@ -46,7 +46,7 @@ a.setup[href] { display: grid; }
   pointer-events: none;
 }
 .screen {
-  clip-path: polygon(30% 14.4%,44% 9.7%,56% 6.6%,68.3% 3.8%,68.3% 23%,55% 25.7%,43% 29%,30% 33.6%);
+  clip-path: polygon(33% 6.3%,46% 9%,59% 12%,71.8% 16%,71.8% 36%,59% 32%,46% 28.8%,33% 26.3%);
   filter: brightness(calc((.2 + .72 * var(--lit)) * var(--brightness)));
   transition: filter .38s ease;
 }
@@ -56,12 +56,12 @@ a.setup[href] { display: grid; }
 }
 .keys {
   --delay: .24s;
-  clip-path: polygon(32% 53%,79% 38%,93% 45%,40% 58%);
+  clip-path: polygon(9% 42%,15% 38%,52% 47.5%,44% 51.5%);
   filter: brightness(calc(var(--brightness) * 1.08)) saturate(1.1);
 }
 .fans {
   --delay: .38s;
-  clip-path: polygon(37% 67%,51% 62%,51% 90%,37% 94%);
+  clip-path: polygon(10% 55%,21% 57%,21% 84%,10% 82%);
   filter: brightness(calc(var(--brightness) * 1.18)) saturate(1.1);
 }
 @media (prefers-reduced-motion: reduce) {
