@@ -1,0 +1,69 @@
+.setup {
+  --brightness: 1.35;
+  --shadow: drop-shadow(0 0 .6px #fff4) drop-shadow(0 5px 6px #0009);
+  --mono: grayscale(1) brightness(var(--brightness)) var(--shadow);
+  container-type: inline-size;
+  align-items: center;
+  grid-template-columns: 1fr 42%;
+  gap: 4%;
+  color: var(--t1);
+  text-decoration: none;
+}
+a.setup[href] { display: grid; }
+:global([data-theme="light"]) .setup {
+  --brightness: 1;
+  --shadow: drop-shadow(0 0 .6px #0001) drop-shadow(0 5px 6px #0003);
+}
+:global([data-theme="dark"]) > div > .setup {
+  --brightness: 1.35;
+  --shadow: drop-shadow(0 0 .6px #fff4) drop-shadow(0 5px 6px #0009);
+}
+.setup h3 {
+  font: 500 clamp(23px,6cqw,39px)/1.15 var(--font-serif);
+  letter-spacing: -.04em;
+  max-width: 11ch;
+}
+.setup p { margin: 12px 0 0; font-size: clamp(13px,2.8cqw,16px); color: var(--t2); line-height: 1.45; max-width: 22ch; }
+.setup div > span { margin-top: clamp(18px,4cqw,23px); }
+.model { position: relative; display: block; --lit: 0; }
+.setup:focus-visible .model, .reveal .model { --lit: 1; }
+@media (hover:hover) {
+  .model:hover { --lit: 1; }
+  .setup :global(.btn):hover svg { transform: translateX(3px); }
+}
+.model img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: grayscale(calc(1 - var(--lit))) brightness(var(--brightness)) var(--shadow);
+  transition: filter .6s ease-in-out calc(.2s * var(--lit));
+}
+/* Each mask follows the same miniature at every screen size. */
+.model span {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+.screen {
+  clip-path: polygon(30% 14.4%,44% 9.7%,56% 6.6%,68.3% 3.8%,68.3% 23%,55% 25.7%,43% 29%,30% 33.6%);
+  filter: brightness(calc((.2 + .72 * var(--lit)) * var(--brightness)));
+  transition: filter .38s ease;
+}
+.keys, .fans {
+  opacity: var(--lit);
+  transition: opacity .42s ease calc(var(--delay) * var(--lit));
+}
+.keys {
+  --delay: .24s;
+  clip-path: polygon(32% 53%,79% 38%,93% 45%,40% 58%);
+  filter: brightness(calc(var(--brightness) * 1.08)) saturate(1.1);
+}
+.fans {
+  --delay: .38s;
+  clip-path: polygon(37% 67%,51% 62%,51% 90%,37% 94%);
+  filter: brightness(calc(var(--brightness) * 1.18)) saturate(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .model > * { transition: none; }
+}
