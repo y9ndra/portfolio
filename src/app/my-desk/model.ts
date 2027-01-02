@@ -106,7 +106,7 @@ type Quad = [number,number,number,number,number,number,number,number];
 export function buildDesk(manager:T.LoadingManager){
   const kit=makeTools(manager);
   const {mesh,box,ball,rod,texture,project,finish,print,shadow,item,root,pieces,ink,edge,satin,rubber,glass,luminous,metal}=kit;
-  const {frame,wood,finishes,tray}=workstation(kit);
+  const {frame,tray}=workstation(kit);
 
   const monitor=item(2.4,74,-4.4);
   const rise=(x:number)=>x*x/340;
@@ -427,6 +427,6 @@ export function buildDesk(manager:T.LoadingManager){
   // The shell flexes independently of the fixed lower housing.
   const mouseShell=mesh(mouse,lid,shellFinish,0,0,0);
   mouseShell.castShadow=mouseShell.receiveShadow=true;
-  return {root,pieces,figure,wood,finishes,desk:frame,fans,cube,cubies,
+  return {root,pieces,figure,desk:frame,fans,cube,cubies,
     mouse,mouseShell,wheel,dpi,tray,passengers:[keys,mouse,pad]};
 }

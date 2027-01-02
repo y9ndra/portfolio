@@ -12,7 +12,6 @@ import crew from "./crew.webp";
 import display from "./display.webp";
 import mouse from "./mouse.webp";
 import puzzle from "./puzzle.webp";
-import walnut from "@/components/games/walnut-unit.webp";
 import grille from "./grille.webp";
 import meshSkin from "./mesh.webp";
 import vents from "./vents.webp";
@@ -40,7 +39,7 @@ const viewerModule=typeof window==="undefined"?null:import("./viewer").catch(()=
 
 function Model({active,pick}:{active:number;pick:(id:number)=>void}){
   preload("/assets/desk/luffy.glb",{as:"fetch",crossOrigin:"anonymous"});
-  for(const image of [board,webcam,crew,display,mouse,puzzle,walnut,grille,meshSkin,vents,exhaust,weave]){
+  for(const image of [board,webcam,crew,display,mouse,puzzle,grille,meshSkin,vents,exhaust,weave]){
     preload(image.src,{as:"image",crossOrigin:"anonymous"});
   }
   const [status,setStatus]=useState("Loading 3D…");

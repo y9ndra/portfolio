@@ -60,29 +60,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   // Keep the orbit pivot fixed during mouse drags and two-finger gestures.
   controls.enablePan=false;
   const model=buildDesk(manager);
-  const {root,pieces,figure,wood,finishes,desk,cube,mouse}=model;
-  // Linear multipliers temper the red in the walnut under the warm key light.
-  const smoked=new T.Color(.71,1.24,2.08),natural=new T.Color(1.64,2.78,4.25);
-  const grey=wood.color.clone();
-  let finish:{from:T.Color;to:T.Color;start:number}|null=null;
-  function setFinish(dark:boolean,style:keyof typeof finishes){
-    const to=style==="grey"?grey:dark?smoked:natural;
-    const preset=finishes[style];
-    if(wood.map!==preset.map){
-      finish=null;
-      wood.setValues(preset);
-      wood.needsUpdate=true;
-      wood.color.copy(to);
-      invalidate();
-      return;
-    }
-    if(finish?.to===to||(!finish&&wood.color.equals(to)))return;
-    if(!shown||!desk.visible||reduce.matches){
-      finish=null;
-      wood.color.copy(to);
-    }else finish={from:wood.color.clone(),to,start:performance.now()};
-    if(desk.visible)invalidate();
-  }
+  const {root,pieces,figure,desk,cube,mouse}=model;
   scene.add(root);
   function measure(piece:T.Group){
     const box=new T.Box3();
@@ -174,16 +152,6 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     if(!loaded||!inView||!canvas.clientWidth||!canvas.clientHeight)return;
     if(!shown&&id===-1)enterDesk(fit(-1));
     motion.update(now);
-    if(finish){
-      const k=T.MathUtils.smoothstep(now-finish.start,0,400);
-      if(k<1){
-        wood.color.lerpColors(finish.from,finish.to,k);
-        invalidate();
-      }else{
-        wood.color.copy(finish.to);
-        finish=null;
-      }
-    }
     if(transition){
       // First-frame shader compilation can take longer than the entrance.
       if(shown)transition.start??=now;
@@ -406,7 +374,7 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
   canvas.addEventListener("lostpointercapture",end);
   window.addEventListener("blur",cancelInput);
   canvas.addEventListener("pointerleave",leave);
-  return {view,reset,setFinish,act(action:DeskAction){cancelInput();motion.act(action)},dispose(){
+  return {view,reset,act(action:DeskAction){cancelInput();motion.act(action)},dispose(){
     disposed=true;cancelAnimationFrame(frame);watcher.disconnect();
     clearTimeout(fanTimer);visibility.disconnect();motion.dispose();
     document.removeEventListener("visibilitychange",syncVisibility);
@@ -420,7 +388,6 @@ export function mount(canvas:HTMLCanvasElement,pick:(id:number)=>void,ready:()=>
     canvas.removeEventListener("lostpointercapture",end);
     window.removeEventListener("blur",cancelInput);
     canvas.removeEventListener("pointerleave",leave);
-    for(const {map} of Object.values(finishes))if(map!==wood.map)map.dispose();
     disposeMeshes(root);
     lights.dispose();renderer.dispose();
   }};
