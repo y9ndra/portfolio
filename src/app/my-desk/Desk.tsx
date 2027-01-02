@@ -18,7 +18,7 @@ import meshSkin from "./mesh.webp";
 import vents from "./vents.webp";
 import exhaust from "./exhaust.webp";
 import weave from "./weave.webp";
-import {ArrowLeft, ArrowRight, Fan, Moon, PanelBottomClose, PanelBottomOpen, RotateCcw, RotateCw, Sun, Undo2, X} from "lucide-react";
+import {ArrowLeft, ArrowRight, Fan, PanelBottomClose, PanelBottomOpen, RotateCcw, RotateCw, Undo2, X} from "lucide-react";
 import type {mount} from "./viewer";
 import type {DeskState} from "./motion";
 import "./studio.css";
@@ -79,7 +79,7 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
   useEffect(()=>{viewer.current?.setFinish(dark,finish)},[dark,finish,status]);
   useEffect(()=>{viewer.current?.view(active)},[active,status]);
   return <>
-    <canvas ref={canvas} aria-label="3D computer desk. Drag to rotate or select an object below."/>
+    <canvas ref={canvas} aria-label="3D computer desk. Drag to rotate, select an object or use the arrow keys."/>
     <output ref={tip} hidden aria-hidden="true"/>
     {status==="Loading 3D…" ? <picture className="studio-preview">
       <source media="(max-width: 600px)" srcSet={compactPreview.src}/>
@@ -112,14 +112,14 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
 }
 
 const number=(n:number)=>String(n).padStart(2,"0");
-export default function Desk({initialItem,initialDark=true}:{initialItem?:string;initialDark?:boolean}){
+export default function Desk({initialItem,initialDark}:{initialItem?:string;initialDark?:boolean}){
   const [active,pick]=useState(()=>objects.findIndex(obj=>obj.label===initialItem));
-  const [dark,theme]=useState(initialDark);
+  const dark=initialDark??true;
   const item=objects[active];
   function step(n:number){
     pick(active<0?(n>0?0:objects.length-1):(active+n+objects.length)%objects.length);
   }
-  return <main className="studio proj-page-main" data-theme={dark?"dark":"light"} onKeyDown={e=>{
+  return <main className="studio proj-page-main" data-theme={initialDark===undefined?undefined:initialDark?"dark":"light"} onKeyDown={e=>{
     if(e.key==="Escape")pick(-1);
     if(e.key==="ArrowRight")step(1);
     if(e.key==="ArrowLeft")step(-1);
@@ -135,7 +135,6 @@ export default function Desk({initialItem,initialDark=true}:{initialItem?:string
       </div>
       <header className="proj-page-header a1">
         <div className="section-head section-head-split"><h1 className="section-title">My Desk</h1></div>
-      <button onClick={()=>theme(!dark)} aria-label="Switch theme" aria-pressed={dark}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
       </header>
     </div>
     <div className="studio-layout">
@@ -157,7 +156,5 @@ export default function Desk({initialItem,initialDark=true}:{initialItem?:string
         </p>}
       </aside>
     </div>
-    <nav aria-label="Desk items">{objects.map(({label},i)=>
-      <button key={label} aria-pressed={active===i} onClick={()=>pick(active===i?-1:i)}><small>{number(i+1)}</small>{label}</button>)}</nav>
   </main>;
 }

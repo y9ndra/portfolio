@@ -1,8 +1,6 @@
-body:has(.studio) .navbar-radial{display:none}
-.studio nav{display:flex;justify-content:center;flex-wrap:wrap}
 .studio.proj-page-main{
   --fg:var(--t1);--dim:var(--t2);--rule:var(--border);
-  min-height:100svh;display:flex;flex-direction:column;padding:0;
+  min-height:100svh;display:flex;flex-direction:column;padding:0 0 5.5rem;
   background:var(--bg);color:var(--fg)
 }
 .studio[data-theme=dark]{--bg:#101010;--t1:#ededeb;--t2:#a2a2a0;--border:#292929;color-scheme:dark}
