@@ -112,9 +112,9 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
 }
 
 const number=(n:number)=>String(n).padStart(2,"0");
-export default function Desk(){
-  const [active,pick]=useState(-1);
-  const [dark,theme]=useState(true);
+export default function Desk({initialItem,initialDark=true}:{initialItem?:string;initialDark?:boolean}){
+  const [active,pick]=useState(()=>objects.findIndex(obj=>obj.label===initialItem));
+  const [dark,theme]=useState(initialDark);
   const item=objects[active];
   function step(n:number){
     pick(active<0?(n>0?0:objects.length-1):(active+n+objects.length)%objects.length);
