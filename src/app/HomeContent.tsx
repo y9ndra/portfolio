@@ -8,6 +8,7 @@ import Projects       from "@/components/Projects";
 import OpenSource     from "@/components/OpenSource";
 import Blog           from "@/components/Blog";
 import BeyondCode     from "@/components/BeyondCode";
+import DeskTeaser     from "@/components/DeskTeaser";
 import Contact        from "@/components/Contact";
 import QuoteSection    from "@/components/QuoteSection";
 import Footer         from "@/components/Footer";
@@ -50,6 +51,15 @@ export default function HomeContent() {
         <Skills />
 
         <BeyondCode />
+
+        <section id="my-desk" className="section" aria-label="My Desk">
+          <div className="wrap">
+            <div className="section-head" data-reveal>
+              <span className="section-title">My Desk</span>
+            </div>
+            <div data-reveal><DeskTeaser /></div>
+          </div>
+        </section>
 
         {/* Contact */}
         <Contact />
