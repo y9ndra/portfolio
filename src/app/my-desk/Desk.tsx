@@ -18,7 +18,7 @@ import meshSkin from "./mesh.webp";
 import vents from "./vents.webp";
 import exhaust from "./exhaust.webp";
 import weave from "./weave.webp";
-import {ArrowLeft, ArrowRight, Fan, PanelBottomClose, PanelBottomOpen, RotateCcw, RotateCw, Undo2, X} from "lucide-react";
+import {ArrowLeft, ArrowRight, RotateCcw, X} from "lucide-react";
 import type {mount} from "./viewer";
 import type {DeskState} from "./motion";
 import "./studio.css";
@@ -45,8 +45,6 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
   }
   const [status,setStatus]=useState("Loading 3D…");
   const [state,update]=useState<DeskState|null>(null);
-  const [finish,setFinish]=useState<"grey"|"walnut">("grey");
-  const alternate=finish==="grey"?"walnut":"grey";
   const label=objects[active]?.label;
   const canvas=useRef<HTMLCanvasElement>(null);
   const tip=useRef<HTMLOutputElement>(null);
@@ -76,7 +74,7 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
     });
     return ()=>{cancelled=true;viewer.current?.dispose();viewer.current=null};
   },[pick]);
-  useEffect(()=>{viewer.current?.setFinish(dark,finish)},[dark,finish,status]);
+  useEffect(()=>{viewer.current?.setFinish(dark,"grey")},[dark,status]);
   useEffect(()=>{viewer.current?.view(active)},[active,status]);
   return <>
     <canvas ref={canvas} aria-label="3D computer desk. Drag to rotate, select an object or use the arrow keys."/>
@@ -88,24 +86,10 @@ function Model({active,pick,dark}:{active:number;pick:(id:number)=>void;dark:boo
     </picture> : status ? <span role="status">{status}</span> : <>
       <button className="studio-reset" onClick={()=>viewer.current?.reset()} aria-label="Reset view" title="Reset view"><RotateCcw size={16}/></button>
       {label==="Cube"&&state?.message&&<div className="studio-solve" role="status">{state.message}</div>}
-      {state&&<div className="studio-tools">
-        {active<0&&<>
-          <button onClick={()=>viewer.current?.act("tray")}>
-            {state.trayOpen?<PanelBottomClose/>:<PanelBottomOpen/>}
-            {state.trayOpen?"Slide tray in":"Slide tray out"}
-          </button>
-          <button data-finish={alternate} onClick={()=>setFinish(alternate)}>Use {alternate}</button>
-        </>}
-        {label==="Cube"&&<>
-          <button disabled={state.solving} onClick={()=>viewer.current?.act("turn")}><RotateCw/>Turn top</button>
-          <button disabled={!state.turns||state.solving} onClick={()=>viewer.current?.act("undo")}><Undo2/>Undo</button>
+      {state&&label==="Cube"&&<div className="studio-tools">
           <button disabled={!state.turns&&!state.solving} onClick={()=>viewer.current?.act("solve")}>
             {state.solving?"Stop":"Solve"}
           </button>
-        </>}
-        {label==="Cabinet"&&<button onClick={()=>viewer.current?.act("fans")}>
-          <Fan/>{state.fans?"Pause fans":"Start fans"}
-        </button>}
       </div>}
     </>}
   </>;
