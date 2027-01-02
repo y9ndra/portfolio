@@ -24,15 +24,15 @@ import type {DeskState} from "./motion";
 import "./studio.css";
 
 const objects=[
-  {label:"Monitor",brand:"Acer",name:"24″ curved monitor",line:"A curved display with the Straw Hats on my wallpaper.",size:"54.5 × 19 × 40 cm"},
-  {label:"Webcam",brand:"EMEET",name:"HD 1080p",line:"A full HD webcam with a hinged clip, right in front of the monitor stand.",size:"11 × 4 × 4.5 cm"},
-  {label:"Cube",brand:"Puzzle",name:"3 × 3 cube",line:"Drag a row or column to turn it. Drag outside the cube to look around.",size:"5.6 cm per side"},
-  {label:"Keyboard",brand:"Ant Esports",name:"KM540 keyboard",line:"Full layout, rainbow backlighting and a wrist rest on the sliding tray.",size:"47 × 19 × 2.7 cm"},
-  {label:"Mouse",brand:"Ant Esports",name:"KM540 mouse",line:"Scroll or drag the wheel to spin it. Press either button or the DPI switch.",size:"7 × 12.5 × 4 cm"},
-  {label:"Cabinet",brand:"Ant Esports",name:"Black cabinet",line:"Three illuminated fans behind a mesh front, tucked into the bottom left of the desk.",size:"20 × 40 × 45 cm"},
-  {label:"Luffy",brand:"One Piece",name:"Monkey D. Luffy",line:"My Luffy figurine, straw hat in hand.",size:"17.9 cm tall including the base"},
-  {label:"Mousepad",brand:"Amazon Basics",name:"Mousepad",line:"A black cloth pad with a cushioned rest, tucked beside the keyboard.",size:"26 × 22.8 cm"},
-  {label:"Headset",brand:"Cosmic Byte",name:"GS430 headset",line:"My over-ear headphones with a flexible boom mic and blue lighting behind the grilles.",size:"22 cm tall"},
+  {label:"Monitor",brand:"Acer",name:"24″ curved monitor",line:"Probably the thing I spend the most time looking at."},
+  {label:"Webcam",brand:"EMEET",name:"HD 1080p",line:"Just here in case someone says, ‘Can you turn on your camera?’"},
+  {label:"Cube",brand:"Puzzle",name:"3 × 3 cube",line:"My alternative to scrolling through my phone."},
+  {label:"Keyboard",brand:"Ant Esports",name:"KM540 keyboard",line:"A few more months and I'll have a completely unlabelled keyboard."},
+  {label:"Mouse",brand:"Ant Esports",name:"KM540 mouse",line:"My right-hand man. Literally."},
+  {label:"Cabinet",brand:"Ant Esports",name:"Black cabinet",line:"More RGB, more productivity. That's how it works, right?"},
+  {label:"Luffy",brand:"One Piece",name:"Monkey D. Luffy",line:"A little reminder to keep chasing my dreams."},
+  {label:"Mousepad",brand:"Amazon Basics",name:"Mousepad",line:"Keeping my right-hand man comfortable."},
+  {label:"Headset",brand:"Cosmic Byte",name:"GS430 headset",line:"The reason I don't hear my mom calling me."},
 ];
 
 // Start fetching the viewer during route evaluation, before hydration finishes.
@@ -128,7 +128,6 @@ export default function Desk({initialItem,initialDark}:{initialItem?:string;init
           <small>{item?number(active+1)+" / "+number(objects.length)+"　·　"+item.brand:"Beyond Code　 /　 Studio"}</small>
           <h2>{item?item.name:<>On my <em>desk</em></>}</h2>
           <p>{item?item.line:"Drag to look around. Select an object to inspect it from every angle."}</p>
-          {item&&<p className="measure">Approx. {item.size}</p>}
         </div>
         {item ? <div className="studio-actions">
           <button aria-label="Previous" onClick={()=>step(-1)}><ArrowLeft size={17}/></button>
